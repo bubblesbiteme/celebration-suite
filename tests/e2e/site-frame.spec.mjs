@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-for(const width of [320,768,1366]){
+for(const width of [320,768,901,1366]){
   test(`Shared navigation fits at ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:860});
     await page.route('**/.netlify/functions/**',route=>{
@@ -10,13 +10,22 @@ for(const width of [320,768,1366]){
         name==='inventory-reservation-calendar'?{items:[],events:[],reservations:[]}:
         {tenant,license:{plan_type:'annual_unlimited',status:'active'},license_active:true,events:[]}});
     });
-    for(const path of ['index','pricing','demo','terms','inventory']){
+    for(const path of ['index','pricing','demo','terms','inventory','support','inventory-design-picker','inventory-scan']){
       await page.goto('/'+path+'.html');
       const header=page.locator('.cs-site-header'),footer=page.locator('footer.cs-site-footer');
       await expect(header).toHaveCount(1);
       await expect(footer).toHaveCount(1);
       await expect(header).toBeVisible();
       await expect(footer).toBeVisible();
+      if(path==='support'){
+        const bounds=await header.boundingBox();
+        expect(Math.abs(bounds.x)).toBeLessThan(1);
+        expect(Math.abs(bounds.width - await page.evaluate(()=>document.documentElement.clientWidth))).toBeLessThan(1);
+        if(width>900){
+          await expect.poll(async()=> (await page.locator('.cs-nav-dock').boundingBox()).y).toBeGreaterThanOrEqual(bounds.y+bounds.height);
+        }
+      }
+      if(path.startsWith('inventory-'))await expect(header.locator('.cs-tool-identity')).toHaveCount(1);
       if(path==='inventory'){
         await expect(footer).toContainText('Orchid & Rose');
         await expect(header.locator('[data-context-help]')).toHaveCount(1);

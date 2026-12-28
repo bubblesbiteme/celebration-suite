@@ -60,6 +60,17 @@
     const bar = header.querySelector(':scope > .topin,:scope > .container') || header;
     brand = bar.querySelector(':scope > :is(.brand,.identity,.demo-brand,.cs-site-identity,#tenantBrand)') ||
       bar.querySelector('#tenantName')?.parentElement;
+    // Older admin and inventory tools use a bare title, sometimes with a subtitle.
+    if (!brand && !product && !shared) {
+      const title = bar.querySelector(':scope > b:first-child,:scope > h1:first-child,:scope > div:first-child > b:first-child');
+      const node = title ? (title.parentElement === bar ? title : title.parentElement)
+        : page === 'inventory-scan' ? [...bar.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()) : null;
+      if (node) {
+        brand = create('div','cs-tool-identity');
+        node.before(brand);
+        brand.append(node);
+      }
+    }
     if (brand) {
       brand.classList.add('cs-site-identity');
       if (!product && !shared && !brand.querySelector('img,.brand-mark,.mark,.workspace-logo-wrap')) {
@@ -76,6 +87,16 @@
     bar.querySelectorAll(':scope > :is(.top-actions,.demo-top-actions,.cs-luxury-header-actions,.actions,.plan-actions,nav),:scope > div:last-child').forEach(actions => {
       if (actions !== brand && actions.querySelector('a,button')) actions.classList.add('cs-site-actions');
     });
+    // A wrapped row of actions can be taller than the default dock offset.
+    if (header.parentElement === doc.body && typeof ResizeObserver === 'function' && doc.body.classList.contains('cs-app-shell')) {
+      const dock = doc.querySelector('.cs-nav-dock');
+      if (dock) {
+        const resize = new ResizeObserver(() => {
+          dock.style.setProperty('--cs-dock-top', Math.ceil(header.getBoundingClientRect().height + 10) + 'px');
+        });
+        resize.observe(header);
+      }
+    }
     const help = doc.querySelector('[data-context-help]');
     if (help && !shared && !product && (help.parentElement === doc.body || help.parentElement === header)) {
       const actions = bar.querySelector('.cs-site-actions');

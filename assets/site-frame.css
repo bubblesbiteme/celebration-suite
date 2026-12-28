@@ -169,3 +169,27 @@
     body:has(.cs-nav-dock) .cs-site-footer,.host-portal .cs-site-footer,.cs-page-portal .cs-site-footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
   }
 }
+
+@layer site-frame {
+  @media screen {
+    .cs-site-header .cs-tool-identity :is(b,h1) {
+      margin:0!important;color:inherit!important;font:inherit!important;letter-spacing:inherit!important;
+      overflow-wrap:anywhere!important;white-space:normal!important
+    }
+    .cs-tool-identity > div > div {font:500 12px/1.4 var(--frame-ui)!important;color:var(--frame-muted)!important;opacity:1!important}
+  }
+  @media screen and (min-width:901px) {
+    /* Extend the bar across the same gutter reserved for the navigation dock. */
+    body.cs-app-shell {--cs-rail-space:96px;padding-left:var(--cs-rail-space)!important}
+    body.cs-app-shell > .cs-site-header {
+      margin-left:calc(-1 * var(--cs-rail-space))!important;margin-right:0!important;
+      width:calc(100% + var(--cs-rail-space))!important;max-width:none!important
+    }
+    body.cs-app-shell > .cs-nav-dock {top:var(--cs-dock-top,82px)!important;overflow-y:auto!important}
+  }
+  @media screen and (max-width:900px) {
+    body.cs-app-shell > .cs-site-header {margin-left:0!important;width:100%!important}
+    /* This shell already reserves space below the footer for the bottom dock. */
+    body.cs-app-shell:has(.cs-nav-dock) > .cs-site-footer {padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
+  }
+}
