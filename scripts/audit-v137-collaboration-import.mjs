@@ -24,8 +24,11 @@ check('standalone floor plan seating is in side workspace',/workspaceSide/.test(
 check('planner inspiration canonical sync exists',/async function syncInspirationBoard/.test(ewFn)&&/tenant_inspiration_items\?id=eq\./.test(ewFn));
 check('planner inspiration transform fields persist',/patch\.x/.test(ewFn)&&/patch\.y/.test(ewFn)&&/patch\.width/.test(ewFn)&&/patch\.height/.test(ewFn)&&/patch\.rotation/.test(ewFn)&&/patch\.z_index/.test(ewFn));
 check('event workspace design layout uses canonical inspiration sync',/d\.title==='__SC_BOARD_LAYOUT__'[\s\S]*syncInspirationBoard/.test(ewFn));
-check('planner inspiration saves serialize',/bindAdminMoodBoard\(\)[\s\S]*saveChain=Promise\.resolve/.test(ew));
-check('client inspiration saves serialize',/bindMoodBoardDragClient\(host\)[\s\S]*saveChain=Promise\.resolve/.test(portal));
+const layout=read('assets/inspiration-layout.js');
+const serializes=layout.includes('saveChain = saveChain.then(') && layout.includes('verify(await write(payload), payload)');
+check('planner inspiration saves serialize',serializes && ew.includes('InspirationLayout.bind(host, adminMoodState, adminLayoutSaves') && ew.includes("api('design-update',payload)"));
+check('client inspiration saves serialize',serializes && portal.includes('InspirationLayout.bind(host, clientMoodState, clientLayoutSaves') && portal.includes("api('design-update',payload)"));
+check('studio inspiration saves serialize',serializes && insp.includes('studioSaves.save('));
 check('client inspiration item writes do not swallow failures',!/tenant_inspiration_items[^\n]+\.catch\(\(\)=>\{\}\)/.test(client));
 check('canonical inspiration layout preserves zero coordinates',/const val=\(v,d\)=>Number\.isFinite/.test(ewFn)&&/x:val\(x\.x,8\)/.test(ewFn)&&/y:val\(x\.y,8\)/.test(ewFn));
 check('planner document links use signed document endpoint',/document-open\?id=/.test(ew)&&/document-open\?id=/.test(docs));
