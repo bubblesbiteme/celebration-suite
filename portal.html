@@ -227,7 +227,7 @@ function renderRsvpClientPanel(b,p){
       await new Promise(resolve=>setTimeout(resolve,150));
       const canvas=holder.querySelector('canvas'),img=holder.querySelector('img');const href=canvas?.toDataURL('image/png')||img?.src;
       if(!href)throw new Error('QR image was not generated. Please try again.');
-      const a=document.createElement('a');a.download='sage-celebration-event-invitation-qr.png';a.href=href;document.body.appendChild(a);a.click();a.remove();toast('QR code downloaded. Test the printed QR before sharing.');
+      const a=document.createElement('a');a.download='event-invitation-qr.png';a.href=href;document.body.appendChild(a);a.click();a.remove();toast('QR code downloaded. Test the printed QR before sharing.');
     }finally{holder.remove()}
   }catch(err){toast(err.message||'Could not generate the printable QR code')}finally{qrButton.disabled=false}
 };

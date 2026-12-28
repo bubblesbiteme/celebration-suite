@@ -2,7 +2,7 @@
 
 ## Current production identity
 - Site: `https://planner.sageandcelebration.com`
-- Operator: Sage & Celebration LLC
+- Operator: Sage & Celebration Ltd.
 - Support: `support@sageandcelebration.com`
 
 ## Database

@@ -11,7 +11,7 @@ async function one(path){return (await supabase(path))?.[0]||null}
 async function ensureTenant(admin){
   let tenant=await one(`tenants?slug=eq.${enc('sage-and-celebration')}&select=*&limit=1`);
   if(!tenant){
-    const made=await supabase('tenants',{method:'POST',body:{business_name:clean(admin?.display_name,180)||'Sage & Celebration',slug:'sage-and-celebration',status:'active',reply_to_email:admin?.email||null,from_name:clean(admin?.display_name,180)||'Sage & Celebration'}});
+    const made=await supabase('tenants',{method:'POST',body:{business_name:clean(admin?.display_name,180)||'Sage & Celebration Ltd.',slug:'sage-and-celebration',status:'active',reply_to_email:admin?.email||null,from_name:clean(admin?.display_name,180)||'Sage & Celebration Ltd.'}});
     tenant=made?.[0];
   } else if(tenant.status!=='active'){
     const rows=await supabase(`tenants?id=eq.${enc(tenant.id)}`,{method:'PATCH',body:{status:'active',updated_at:now()},prefer:'return=representation'});tenant=rows?.[0]||tenant;

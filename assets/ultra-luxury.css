@@ -738,3 +738,37 @@ html.cs-ultra-luxury body[data-page="app"] .setup-step{margin-top:12px!important
   html.cs-ultra-luxury body[data-page="app"] #eventGrid{grid-template-columns:1fr!important}
   html.cs-ultra-luxury body[data-page="app"] .setup-details{grid-template-columns:1fr}
 }
+
+/* Keep the product name, account actions and preview within narrow screens. */
+@media (max-width: 480px) {
+  html.cs-ultra-luxury body.lux-public-page .topbar.lux-public-nav {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 8px;
+    background: #291f2c !important;
+  }
+  html.cs-ultra-luxury .lux-public-nav .brand { justify-content: center; margin-bottom: 6px; }
+  html.cs-ultra-luxury .lux-public-nav .product-mark { margin-right: 8px; }
+  html.cs-ultra-luxury .cs-page-pricing .lux-public-nav .top-actions { grid-template-columns: 1fr 1fr; }
+  html.cs-ultra-luxury .cs-page-pricing .lux-public-nav .top-actions .btn:first-child { display: inline-flex !important; }
+  html.cs-ultra-luxury .cs-page-pricing .lux-public-nav .top-actions .btn.primary:nth-child(3) { grid-column: 1 / -1; }
+  html.cs-ultra-luxury .lux-public-nav .brand .brand-title { color: #fff !important; }
+  html.cs-ultra-luxury .lux-public-page .lux-public-nav .btn.primary,
+  html.cs-ultra-luxury .lux-public-page .lux-hero-actions .btn.primary {
+    color: #261c26 !important;
+    background: #e4cbab !important;
+  }
+  .lux-public-nav .top-actions {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr);
+    width: 100%;
+    max-width: none !important;
+    gap: 8px;
+  }
+  .lux-public-nav .top-actions .btn { min-width: 0; padding-inline: 10px !important; white-space: normal; }
+  .lux-hero, .lux-stage-shell { grid-template-columns: minmax(0, 1fr); }
+  html.cs-ultra-luxury body.cs-page-index .lux-hero h1, .lux-hero h1 { font-size: min(12vw, 3.7rem) !important; line-height: 1.02 !important; }
+  .lux-stage-content { padding: 22px 12px; }
+  .lux-stage-content, .lux-stage-grid > *, .lux-hero-copy { min-width: 0; overflow-wrap: anywhere; }
+}

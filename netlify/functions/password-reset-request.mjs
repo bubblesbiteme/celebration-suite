@@ -15,7 +15,7 @@ export default async request=>{try{
   const raw=randomBytes(32).toString('hex'),tokenHash=hash(raw),expires=new Date(Date.now()+24*60*60*1000).toISOString();
   await supabase('password_reset_tokens',{method:'POST',body:{account_type:type,user_id:user.id,tenant_id:tenantId,email:user.email,token_hash:tokenHash,context,expires_at:expires,request_ip:(request.headers.get('x-nf-client-connection-ip')||'').slice(0,100)},prefer:'return=minimal'});
   const base=new URL(request.url).origin,params=new URLSearchParams({token:raw,type});if(context.portal_token)params.set('portal',context.portal_token);const resetUrl=`${base}/reset-password.html?${params}`;
-  const html=brandedEmail({heading:'Reset your password',body:`<p>We received a request to reset the password for <strong>${user.email}</strong>.</p><p>This secure link expires in 24 hours. If you did not request a reset, you can ignore this email.</p>`,buttonLabel:'Reset Password',buttonUrl:resetUrl,footer:'Celebration Suite security · by Sage &amp; Celebration'});
+  const html=brandedEmail({heading:'Reset your password',body:`<p>We received a request to reset the password for <strong>${user.email}</strong>.</p><p>This secure link expires in 24 hours. If you did not request a reset, you can ignore this email.</p>`,buttonLabel:'Reset Password',buttonUrl:resetUrl,footer:'Celebration Suite security'});
   await sendPlatformEmail({to:user.email,subject:'Reset your Celebration Suite password',html,text:`Reset your Celebration Suite password: ${resetUrl}\n\nThis link expires in 24 hours.`});
   return generic();
 }catch(e){return json({error:e.message},500)}};

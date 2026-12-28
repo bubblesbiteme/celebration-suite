@@ -71,7 +71,7 @@ Google OAuth is now pinned to the incoming Celebration Suite host for start/call
 
 # Celebration Suite v0.6
 
-Standalone multi-tenant white-label event planning platform operated by Sage & Celebration LLC. The deployment remains separate from the Sage & Celebration planning portal even though it uses `planner.sageandcelebration.com`.
+Standalone multi-tenant white-label event planning platform operated by Sage & Celebration Ltd. The deployment remains separate from the Sage & Celebration planning portal even though it uses `planner.sageandcelebration.com`.
 
 ## Commercial plans
 - **Single Event — $99**: one licensed event through 90 days after the event date.

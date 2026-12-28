@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" role="img" aria-labelledby="title desc">
   <title id="title">Celebration Suite</title>
-  <desc id="desc">Celebration Suite event planning platform by Sage and Celebration</desc>
+  <desc id="desc">Celebration Suite event planning platform by Sage &amp; Celebration Ltd.</desc>
   <rect width="760" height="210" rx="28" fill="#FAF7F2"/>
   <g transform="translate(28 20)">
     <path d="M118 35c-12-13-27-20-46-20-34 0-61 27-61 61s27 61 61 61c19 0 35-8 47-21" fill="none" stroke="#37243F" stroke-width="16" stroke-linecap="round"/>
@@ -14,5 +14,5 @@
   <line x1="208" y1="145" x2="450" y2="145" stroke="#D9BE8C" stroke-width="2"/>
   <path d="M472 137l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#D9BE8C"/>
   <line x1="494" y1="145" x2="630" y2="145" stroke="#D9BE8C" stroke-width="2"/>
-  <text x="208" y="178" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#6D6670" letter-spacing="4">BY SAGE &amp; CELEBRATION</text>
+  <text x="208" y="178" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#6D6670" letter-spacing="4">BY SAGE &amp; CELEBRATION LTD.</text>
 </svg>
