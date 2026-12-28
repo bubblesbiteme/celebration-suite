@@ -1,6 +1,7 @@
 import {invitationSettings, saveInvitation, invitationEmail} from './_invitation.mjs';
 import {json,supabase,clean,origin} from './_shared.mjs';
-import {tenantContext,requireActive,requirePermission,assertEventAccess} from './_tenant.mjs';
+import {tenantContext,requireActive,requirePermission} from './_tenant.mjs';
+import {assertEventAccess} from './_guest-access.mjs';
 import {sendTenantEmail} from './_mailer.mjs';
 const allowedStatus=new Set(['pending','attending','declined','waitlist']);
 const code=()=>crypto.randomUUID().replaceAll('-','').slice(0,12);
@@ -50,8 +51,10 @@ export default async request=>{try{
   if(!d.event_id)throw new Error('Event ID required.');await assertEventAccess(ctx,d.event_id);const guests=await supabase(`tenant_guests?tenant_id=eq.${encodeURIComponent(ctx.tenant.id)}&event_id=eq.${encodeURIComponent(d.event_id)}&email=not.is.null&invitation_sent_at=is.null&select=id`);let sent=0,failed=0;for(const g of guests||[]){try{const fake=new Request(`${request.url.split('?')[0]}?action=send-invite`,{method:'POST',headers:request.headers,body:JSON.stringify({id:g.id})});const r=await (await import('./guests.mjs')).default(fake);if(r.ok)sent++;else failed++;}catch{failed++;}}return json({ok:true,sent,failed});
  }
  if(action==='bulk-status'&&request.method==='PATCH'){
+  if(d.event_id || ctx.license?.plan_type==='single_event') await assertEventAccess(ctx,d.event_id);
+  const scope=d.event_id?'&event_id=eq.'+encodeURIComponent(d.event_id):'';
   const ids=Array.isArray(d.ids)?d.ids.filter(Boolean).slice(0,3000):[];if(!ids.length)throw new Error('Choose guests first.');const patch={updated_at:new Date().toISOString()};if(d.rsvp_status&&allowedStatus.has(d.rsvp_status))patch.rsvp_status=d.rsvp_status;if('table_name'in d)patch.table_name=clean(d.table_name,120)||null;if('seat_label'in d)patch.seat_label=clean(d.seat_label,120)||null;if('meal_choice'in d)patch.meal_choice=clean(d.meal_choice,160)||null;if('vip'in d)patch.vip=!!d.vip;if('checked_in'in d){patch.checked_in_at=d.checked_in?new Date().toISOString():null;patch.checked_in_count=d.checked_in?1:0;patch.attendance_status=d.checked_in?'checked_in':'expected';}
-  await supabase(`tenant_guests?id=in.(${ids.join(',')})&tenant_id=eq.${encodeURIComponent(ctx.tenant.id)}`,{method:'PATCH',body:patch,prefer:'return=minimal'});return json({ok:true});
+  await supabase(`tenant_guests?id=in.(${ids.map(encodeURIComponent).join(',')})&tenant_id=eq.${encodeURIComponent(ctx.tenant.id)}${scope}`,{method:'PATCH',body:patch,prefer:'return=minimal'});return json({ok:true});
  }
  if(request.method==='POST'){
   if(!d.event_id)throw new Error('Event ID required.');await assertEventAccess(ctx,d.event_id);const payload=guestPayload(d);if(!payload.full_name)throw new Error('Guest name is required.');const rows=await supabase('tenant_guests',{method:'POST',body:{tenant_id:ctx.tenant.id,event_id:d.event_id,...payload,invitation_code:code()}});return json({ok:true,guest:rows?.[0]});

@@ -175,3 +175,11 @@ test('template email uses the catalog palette, escapes user text and retains the
   assert.ok(html.includes('event=event&amp;code=guest'));
   assert.ok(body.includes(link));
 });
+
+test('email stationery reflects the saved theme and links to the illustrated invitation',()=>{
+  const make=id=>invitationEmail({title:'An invitation',invitation_settings:{invitation_template:id}},'https://app.invalid/rsvp').html;
+  assert.match(make('wedding-arch'),/font:italic 38px/);
+  assert.match(make('birthday-deco'),/Trebuchet MS/);
+  assert.match(make('birthday-deco'),/Blow out the candles/);
+  assert.doesNotMatch(make('birthday-deco'),/undefined|<svg/);
+});

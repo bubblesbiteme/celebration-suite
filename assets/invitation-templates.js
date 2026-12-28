@@ -1,5 +1,4 @@
 import {categories, categoryFor, getTemplate, templatesFor} from './invitation-catalog.js';
-import {motif} from './invitation-motifs.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch=>({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
@@ -16,26 +15,44 @@ function timeLabel(time) {
   if (!match) return time;
   return (+match[1]%12 || 12)+':'+match[2]+(+match[1]<12?' AM':' PM');
 }
+// Fixed-aspect top and bottom artwork, with extendible side borders. Each
+// instance owns its own SVG fragment so previews and thumbnails can coexist.
+let sheetNumber=0;
+function illustration(artwork,composition) {
+  const id='cs-art-'+(++sheetNumber);
+  const top=composition==='canopy'?235:composition==='crest'?180:160;
+  const bottom=composition==='footer'?525:610;
+  const slice=(index,start,end)=>`<span aria-hidden="true" class="cs-art-slice" style="grid-area:${index}/1;padding-top:${(end-start)/6}%">
+    <svg class="cs-invite-art" viewBox="0 ${start} 600 ${end-start}" preserveAspectRatio="none" focusable="false">
+      ${index===1?`<g id="${id}">${artwork}</g>`:`<use href="#${id}"/>`}
+    </svg>
+  </span>`;
+  return slice(1,0,top)+slice(2,top,bottom)+slice(3,bottom,760);
+}
+
 export function invitationHTML(id, fields, mode='guest') {
   const design = getTemplate(id);
   if (!design) return '';
-  const {layout,category,variant,paper,ink,accent,detail,heading} = design;
+  const {composition,font,artwork,paper,ink,accent,detail,heading} = design;
   const mini = mode==='mini';
+  // A long letter gets a separate panel so it cannot stretch the illustrations.
+  const message=String(fields.message || '');
+  const letter=!mini && (message.length>160 || message.split('\n').length>4);
   const titleTag = mode==='guest' ? 'h1' : 'span';
   const container = mode==='guest' ? 'div' : 'span';
   const date = [dateLabel(fields.date),timeLabel(fields.time)].filter(Boolean).join('  ·  ');
-  const message = fields.message || 'We would be delighted to celebrate with you.';
-  return `<${container} class="cs-invite cs-invite-${layout} cs-invite-${mode}" style="--paper:${paper};--ink:${ink};--foil:${accent};--tint:${detail}">
-    <span class="cs-invite-frame" aria-hidden="true"></span>
-    <span class="cs-invite-motif">${motif(category,variant,ink,accent,detail)}</span>
-    <span class="cs-invite-heading">${heading}</span>
-    <${titleTag} class="cs-invite-title">${escape(fields.title || 'Our celebration')}</${titleTag}>
-    ${mini ? '' : `<span class="cs-invite-message">${escape(message)}</span>`}
-    ${date ? `<span class="cs-invite-date">${escape(date)}</span>` : ''}
-    ${mini ? '' : `<span class="cs-invite-venue">${escape(fields.venue || 'Location TBD')}</span>
-      ${fields.deadline ? `<span class="cs-invite-by">RSVP by ${escape(dateLabel(fields.deadline))}</span>` : ''}
-      ${fields.host ? `<span class="cs-invite-host">${escape(fields.host)}</span>` : ''}`}
-  </${container}>`;
+  return `<${container} class="cs-invite cs-set-${composition} cs-type-${font} cs-invite-${mode}" style="--paper:${paper};--ink:${ink};--foil:${accent};--tint:${detail}">
+    ${illustration(artwork,composition)}
+    <${container} class="cs-invite-copy">
+      <span class="cs-invite-heading">${escape(heading)}</span>
+      <${titleTag} class="cs-invite-title">${escape(fields.title || 'Our celebration')}</${titleTag}>
+      ${!mini && !letter && message ? `<span class="cs-invite-message">${escape(fields.message)}</span>` : ''}
+      ${date ? `<span class="cs-invite-date">${escape(date)}</span>` : ''}
+      ${mini ? '' : `<span class="cs-invite-venue">${escape(fields.venue || 'Location TBD')}</span>
+        ${fields.deadline ? `<span class="cs-invite-by">RSVP by ${escape(dateLabel(fields.deadline))}</span>` : ''}
+        ${fields.host ? `<span class="cs-invite-host">${escape(fields.host)}</span>` : ''}`}
+    </${container}>
+  </${container}>${letter ? `<span class="cs-invite-letter" style="--paper:${paper};--ink:${ink}">${escape(message)}</span>` : ''}`;
 }
 
 function showGallery(host, current, choose) {
@@ -50,7 +67,7 @@ function showGallery(host, current, choose) {
   </div>
   <div class="cs-designs-body">
     <div class="cs-designs-list">
-      <label>Collection <select data-collection>${categories.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></label>
+      <label>Collection <select data-collection>${categories.map(c=>`<option value="${c.id}">${escape(c.name)}</option>`).join('')}</select></label>
       <div class="cs-designs-grid"></div>
     </div>
     <div class="cs-designs-proof" tabindex="0" aria-label="Design preview"></div>
@@ -73,14 +90,14 @@ function showGallery(host, current, choose) {
     find('[data-classic]').setAttribute('aria-pressed',String(!design));
     proof.innerHTML = design ? invitationHTML(id,fields,'proof') :
       `<div class="cs-designs-original"><strong>Classic invitation</strong><p>Use the original RSVP page with your existing settings.</p></div>`;
-    proof.insertAdjacentHTML('beforeend',`<span class="cs-designs-name" role="status">${design ? design.label+' · '+design.name : 'Classic'}</span>`);
+    proof.insertAdjacentHTML('beforeend',`<span class="cs-designs-name" role="status">${design ? escape(design.label+' · '+design.name) : 'Classic'}</span>`);
     proof.scrollTop = 0;
     find('[data-use-design]').textContent = design ? 'Use design' : 'Use classic';
   }
   function browse() {
     const designs = templatesFor(collection.value);
-    grid.innerHTML = designs.map(d=>`<button type="button" aria-label="${d.name}" data-design-id="${d.id}">
-      ${invitationHTML(d.id,fields,'mini')}<span class="cs-designs-name">${d.name}</span>
+    grid.innerHTML = designs.map(d=>`<button type="button" aria-label="${escape(d.name)}" data-design-id="${d.id}">
+      ${invitationHTML(d.id,fields,'mini')}<span class="cs-designs-name">${escape(d.name)}</span>
     </button>`).join('');
     grid.scrollTop = 0;
     preview(getTemplate(selected)?.category===collection.value ? selected : designs[0].id);

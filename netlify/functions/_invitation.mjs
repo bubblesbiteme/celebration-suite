@@ -87,10 +87,26 @@ export function invitationEmail(event, link, {client=false}={}) {
   const body = `You're invited to ${design ? title : event.title}.\n\n${welcome}\n\n${details}RSVP: ${link}`;
   if (!design) return {subject,body};
 
-  const {paper,ink,accent,heading} = design;
-  const html = `<div style="padding:28px 18px;text-align:center;background:${paper};color:${ink};border:2px solid ${accent}">
+  // Use inline typography and borders in inboxes that block SVG. The link
+  // opens the illustrated card, including when the mailbox strips styling.
+  const {paper,ink,accent,heading,composition,font} = design;
+  const face={
+    italic:'italic 38px/1.22 Georgia,serif',serif:'normal 35px/1.24 Georgia,serif',
+    deco:'normal 30px/1.3 Palatino,Georgia,serif',modern:'bold 32px/1.16 Arial,sans-serif',
+    bold:'900 34px/1.12 Arial,sans-serif',playful:'bold 36px/1.18 Trebuchet MS,sans-serif',
+    mono:'bold 30px/1.2 Courier New,monospace'
+  }[font];
+  const align=composition==='right'?'right':['left','split'].includes(composition)?'left':'center';
+  const frame={
+    arch:'border-radius:120px 120px 0 0;padding-top:50px',split:'border-left-width:20px',
+    crest:'border:6px double '+accent,ticket:'border-style:dashed;border-radius:16px',
+    diamond:'border:7px double '+accent,medallion:'border-radius:50px',
+    poster:'border-width:10px',canopy:'border-top-width:16px',footer:'border-bottom-width:16px'
+  }[composition]||'';
+  const caps=font==='deco'||font==='bold'?'text-transform:uppercase;letter-spacing:2px':'';
+  const html = `<div style="padding:28px 18px;text-align:${align};background:${paper};color:${ink};border:2px solid ${accent};${frame}">
     <p style="font-size:12px;letter-spacing:2px;text-transform:uppercase">${escapeHtml(heading)}</p>
-    <h1 style="font:normal 32px/1.25 Georgia,serif;color:${ink}">${escapeHtml(title)}</h1>
+    <h1 style="font:${face};color:${ink};${caps}">${escapeHtml(title)}</h1>
     ${welcome ? `<p>${escapeHtml(welcome).replaceAll('\n','<br>')}</p>` : ''}
     <p><strong>${escapeHtml(date)}</strong><br>${escapeHtml(venue)}</p>
     ${s.rsvp_deadline ? `<p>RSVP by ${escapeHtml(s.rsvp_deadline)}</p>` : ''}

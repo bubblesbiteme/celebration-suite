@@ -18,41 +18,112 @@ html[data-cs-single-event=true] body[data-page=app] main {width:100%!important;m
 #singleEventForm {display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 #singleEventForm input,#singleEventForm button{width:100%;min-width:0;box-sizing:border-box;min-height:44px}
 #singleEventChoices {display:grid;gap:10px}
-html[data-cs-single-event=true] body:has(#workspaceBrand) .cs-nav-dock{display:none!important}
-html[data-cs-single-event=true] body:has(#workspaceBrand) {padding-left:0!important;padding-bottom:0!important}
-html[data-cs-single-event=true] body:has(#workspaceBrand) .page {width:100%!important;max-width:1440px!important;margin:auto!important;padding:clamp(12px,3vw,28px)!important}
-html[data-cs-single-event=true] #tabs{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;overflow:visible!important;position:relative!important}
-html[data-cs-single-event=true] #tabs .primary-tabs{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;gap:6px!important;min-width:0!important}
-html[data-cs-single-event=true] #tabs .tab{min-height:44px!important;white-space:normal!important;overflow-wrap:anywhere}
-html[data-cs-single-event=true] #tabs .workspace-more{position:relative!important;min-width:0}
-html[data-cs-single-event=true] #tabs .workspace-more>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
-html[data-cs-single-event=true] #tabs .workspace-menu{max-height:70vh;overflow:auto;min-width:250px;max-width:calc(100vw - 32px)}
 html[data-cs-single-event=true] .budget-edit-form{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))!important}
-@media(max-width:600px){
- html[data-cs-single-event=true] body:has(#workspaceBrand) .top{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
- html[data-cs-single-event=true] body:has(#workspaceBrand) .top .brand{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere}
- html[data-cs-single-event=true] #tabs .primary-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important}
- html[data-cs-single-event=true] #tabs .workspace-more{width:100%!important;position:static!important}
- html[data-cs-single-event=true] #tabs .workspace-menu{position:static!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box}
- html[data-cs-single-event=true] #tabs .workspace-menu-group .tab{width:100%!important;text-align:left!important}
- html[data-cs-single-event=true] #tabs .workspace-current{display:none!important}
- html[data-cs-single-event=true] body:has(#workspaceBrand) .hero-row{display:flex!important;flex-direction:column!important;align-items:stretch!important}
- html[data-cs-single-event=true] body:has(#workspaceBrand) .hero .quick{display:flex!important;flex-wrap:wrap!important}
-}
-@media(max-width:600px){
- html[data-cs-single-event=true].cs-ultra-luxury body.cs-page-event-workspace #workspaceBack{width:auto!important;min-width:44px!important;font-size:14px!important;padding:0 10px!important}
- html[data-cs-single-event=true].cs-ultra-luxury body.cs-page-event-workspace #workspaceBack::after{content:none!important}
- html[data-cs-single-event=true].cs-ultra-luxury body.cs-page-event-workspace .top .brand #workspaceBrand{white-space:normal!important}
- html[data-cs-single-event=true] .cs-luxury-header-actions{max-width:100%!important;overflow:visible!important;flex-wrap:wrap!important}
- html[data-cs-single-event=true] #tabs{top:auto!important}
-}
 body[data-page=app][data-cs-loading=true] #plannerSidebar,
 body[data-page=app][data-cs-loading=true] #events,
 body[data-page=app][data-cs-loading=true] #newEventBtn,
 body[data-page=app][data-cs-loading=true] #mobileMenuBtn,
 body[data-page=app][data-cs-loading=true] .cs-luxury-mode-wrap,
 body[data-page=app][data-cs-loading=true] .cs-command-trigger {visibility:hidden!important}
-@media(min-width:601px){
- html[data-cs-single-event=true] #tabs .workspace-more{margin-left:auto}
- html[data-cs-single-event=true] #tabs .workspace-menu{right:0!important;left:auto!important}
+/* Personal planning portal. These styles only activate for a licensed host. */
+@media screen {
+html[data-cs-single-event=true] body.host-portal{
+  --host-paper:#fffdf9;--host-ink:#30252e;--host-green:#365646;--host-line:#e5ded4;
+  --host-muted:#695f62;--host-serif:var(--lux-font-display,Georgia,serif);
+  background:#faf8f4!important;color:var(--host-ink)!important;
+  padding:0!important;min-width:0
+}
+.host-portal .cs-nav-dock,.host-portal .cs-luxury-header-actions{display:none!important}
+.host-portal .shell{display:grid!important;grid-template-columns:222px minmax(0,1fr);grid-template-rows:68px 1fr;min-width:0;width:100%}
+html body.host-portal.cs-page-event-workspace .shell>header.top,body.host-portal .shell>header.top{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;position:sticky!important;
+  grid-column:1/-1;top:0;height:68px!important;min-height:68px!important;padding:9px 22px!important;
+  gap:10px!important;background:var(--host-paper)!important;color:var(--host-ink)!important;
+  border-bottom:1px solid var(--host-line)!important;box-shadow:none!important;z-index:99
+}
+.host-portal header.top .brand{flex:1;color:var(--host-ink)!important;min-width:0}
+.host-portal .workspace-logo-wrap img:not([hidden])+[data-tenant-initials]{display:none!important}
+.host-portal .workspace-logo-wrap{margin-right:7px}
+.host-portal #singleSignOut{margin-left:6px}
+.host-portal #workspaceBrand{color:var(--host-ink)!important;font:600 20px/1.1 var(--host-serif)!important}
+html body.host-portal.cs-page-event-workspace header.top #workspaceBack,
+html .host-portal header.top #singleSignOut{
+  background:transparent!important;border:1px solid var(--host-line)!important;color:var(--host-green)!important;
+  font:600 13px/1.2 system-ui!important;border-radius:10px!important;box-shadow:none!important;
+  min-height:42px!important;width:auto!important;padding:9px 13px!important;cursor:pointer
+}
+.host-portal #workspaceBack::after{content:none!important}
+.host-portal #tabs{min-width:0;background:#f5f1ea;border-right:1px solid var(--host-line)}
+.host-portal #hostTools{position:sticky;top:68px;height:calc(100vh - 68px);overflow:auto;padding:8px 13px 22px}
+.host-nav-group strong,.host-portal .host-kicker{display:block;letter-spacing:.14em;text-transform:uppercase;font:700 10px/1.4 system-ui;color:var(--host-muted)}
+.host-nav-group strong{padding:16px 9px 5px}
+.host-portal #tabs .host-link,.host-portal #tabs .host-sections{
+  display:flex!important;align-items:center;min-height:42px;padding:10px 11px!important;width:100%;margin:1px 0;
+  background:transparent!important;box-shadow:none!important;border:1px solid transparent!important;
+  border-radius:10px!important;color:var(--host-ink)!important;font:550 14px/1.25 system-ui!important;
+  text-decoration:none;cursor:pointer;text-align:left;white-space:normal!important
+}
+.host-portal #tabs .host-link:hover,.host-portal #tabs .host-link[aria-current]{
+  background:#e1e9df!important;border-color:#c9d8c6!important;color:#294535!important
+}
+.host-portal #tabs .host-sections{display:none!important}
+html[data-cs-single-event=true] body.host-portal .shell>main.page{
+  min-width:0;width:100%!important;max-width:1350px!important;margin:0 auto!important;
+  padding:clamp(16px,2.7vw,38px) clamp(16px,2.8vw,40px) 65px!important
+}
+.host-portal #hero{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  border:1px solid var(--host-line);border-radius:24px;overflow:hidden;padding:30px 34px;
+  background:linear-gradient(115deg,#fffdf9,#f6f0e4);box-shadow:0 12px 36px #3b27230a
+}
+.host-portal #hero::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#76977c,#d4b77e)}
+.host-portal #hero>div:first-child{min-width:0;overflow-wrap:anywhere}
+.host-portal #hero h1{font:550 clamp(32px,4vw,62px)/1.08 var(--host-serif)!important;text-transform:none!important;color:var(--host-ink)!important;letter-spacing:-.035em!important;margin:10px 0!important}
+.host-portal #hero p,.host-portal .host-next p{margin:0;color:var(--host-muted);font-size:15px}
+.host-portal #hero.host-compact{margin-bottom:18px;padding:14px 24px}
+.host-portal #hero.host-compact h1{font-size:28px!important;margin:4px 0!important}
+.host-portal #hero .host-countdown{border-radius:18px;background:#e6ebdf;border:1px solid #d4dccb;color:#324d41;min-width:130px;padding:17px;text-align:center;font:600 13px/1.4 system-ui}
+.host-portal #hero .host-countdown strong{display:block;font:normal 42px/1.1 var(--host-serif)}
+.host-portal #workspaceRefreshState{position:absolute;top:6px;right:14px;max-width:49%;line-height:1.1;border:0;background:transparent!important;color:#586158!important;cursor:pointer;font:500 11px/1.3 system-ui;padding:2px;box-shadow:none!important}
+.host-portal .host-stats,.host-portal .host-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 28px}
+.host-portal .host-stats button,.host-portal #content .host-choice{
+  text-align:left;padding:18px;border:1px solid var(--host-line)!important;box-shadow:0 4px 12px #20141906!important;
+  border-radius:16px!important;background:#fff!important;display:flex;flex-direction:column;align-items:flex-start;
+  color:var(--host-muted)!important;white-space:normal;text-decoration:none;cursor:pointer;font:500 13px/1.5 system-ui
+}
+.host-portal .host-stats button strong{font:600 31px/1.2 var(--host-serif);color:var(--host-ink);margin-bottom:4px}
+.host-portal .host-overview h2{font:550 30px/1.15 var(--host-serif)!important;margin:0!important;text-transform:none!important}
+.host-portal .host-choices{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+.host-portal #content .host-choice{display:grid;grid-template-columns:44px minmax(0,1fr) 14px;align-content:center;align-items:center;column-gap:12px;padding:21px}
+.host-portal .host-choice svg{grid-row:1/3;box-sizing:content-box;padding:10px;color:var(--host-green);background:#edf2eb;border-radius:50%}
+.host-portal .host-choice strong{font:600 21px/1.25 var(--host-serif);color:var(--host-ink);margin-bottom:4px}
+.host-portal .host-choice span{grid-column:2}
+.host-portal .host-choice::after{content:'›';grid-column:3;grid-row:1/3;color:var(--host-green);font:26px Georgia,serif}
+.host-portal #content .host-choice:hover,.host-portal #content .host-stats button:hover{border-color:#839885!important;background:#f9fcf7!important}
+.host-portal .host-next{padding:22px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#e9eee5;border-radius:18px}
+.host-portal .host-next h3{margin:4px 0;font:550 21px/1.3 var(--host-serif);overflow-wrap:anywhere}
+.host-portal .host-next button{color:white;background:var(--host-green);padding:12px 18px;min-height:44px;border:0;border-radius:10px;font-weight:600;cursor:pointer}
+@media(max-width:1020px){
+  .host-portal .shell{display:block!important}
+  .host-portal #tabs{position:sticky!important;top:68px!important;z-index:60;border-bottom:1px solid var(--host-line);padding:4px 12px}
+  .host-portal #tabs .host-sections{display:flex!important;justify-content:space-between;gap:9px}
+  .host-portal #tabs .host-sections b{text-align:right;color:var(--host-green)}
+  .host-portal #hostTools{position:static;max-height:calc(100vh - 135px);height:auto;padding:0 0 10px}
+  .host-portal #tabs .host-sections[aria-expanded=false]+#hostTools{display:none}
+  .host-portal #tabs .host-link{min-height:44px;background:white!important}
+}
+@media(max-width:700px){
+  .host-portal #hero{padding:28px 18px 19px;gap:8px;flex-wrap:wrap}
+  .host-portal #hero.host-compact{padding:21px 16px 13px}
+  .host-portal #hero .host-countdown{min-width:auto;display:flex;align-items:center;gap:5px;padding:4px 10px}
+  .host-portal #hero .host-countdown strong{font-size:19px;margin-right:4px}
+  .host-portal .host-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .host-portal .host-stats button{padding:12px}
+  .host-portal .host-choices{grid-template-columns:minmax(0,1fr);gap:9px}
+  .host-portal #content .host-choice{padding:14px;column-gap:10px}
+  html body.host-portal.cs-page-event-workspace .shell>header.top{padding:8px 12px!important;gap:6px!important}
+  .host-portal .workspace-logo-wrap{display:none!important}
+  .host-portal #workspaceBrand{font-size:16px!important;white-space:normal!important}
+  html body.host-portal.cs-page-event-workspace header.top #workspaceBack,html .host-portal header.top #singleSignOut{padding:7px!important;flex-shrink:0!important}
+}
 }

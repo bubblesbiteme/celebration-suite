@@ -1,97 +1,71 @@
-/* Invitation paper. The same artwork is used for the menu, proof and public page. */
+/* The illustration and the live text share a 600 × 760 sheet. Long messages
+   expand the paper, and the illustration scales to keep the margins clear. */
 .cs-invite {
-  position:relative; isolation:isolate; overflow:hidden; box-sizing:border-box;
-  width:100%; padding:2.4em 9%; display:flex; flex-direction:column; align-items:center;
-  justify-content:center; text-align:center; color:var(--ink); background:var(--paper);
-  font:normal 16px/1.48 Georgia,"Times New Roman",serif; letter-spacing:normal;
-  white-space:normal; overflow-wrap:anywhere; text-transform:none;
+  --face:Georgia,"Times New Roman",serif;--display:var(--face);--sans:"Trebuchet MS",Arial,sans-serif;
+  display:grid;position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;
+  grid-template-columns:minmax(0,1fr);width:100%;align-items:center;container-type:inline-size;
+  grid-template-rows:auto 1fr auto;
+  font:normal 16px/1.5 var(--face);text-align:center;letter-spacing:normal;text-transform:none;
+  background:var(--paper);color:var(--ink);white-space:normal;overflow-wrap:anywhere;
 }
-.cs-invite > span {display:block;max-width:100%;color:inherit}
-.cs-invite .cs-invite-frame {position:absolute;top:.85em;right:.85em;bottom:.85em;left:.85em;z-index:-1;border:1px solid var(--foil)}
-.cs-invite .cs-invite-motif {width:6.9em;height:4.6em;margin-bottom:.6em}
-.cs-invite .cs-invite-motif svg {display:block;width:100%;height:100%;max-height:none}
+.cs-invite .cs-art-slice {display:block;position:relative;pointer-events:none;align-self:stretch;min-width:0;overflow:hidden}
+html body .cs-invite svg.cs-invite-art {
+  position:absolute;top:0;left:0;width:100%;height:100%;max-width:none;max-height:none;
+  overflow:hidden;pointer-events:none;display:block;margin:0;padding:0
+}
+.cs-invite .cs-invite-copy {
+  display:flex;position:relative;flex-direction:column;grid-area:2/1;min-width:0;
+  color:var(--ink);padding:0 15%;font-size:1em;box-sizing:border-box
+}
+.cs-invite-copy>* {display:block;max-width:100%;color:inherit;text-wrap:balance}
 .cs-invite .cs-invite-heading,.cs-invite .cs-invite-host {
-  font:600 .72em/1.55 Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase
+  font:600 .77em/1.5 var(--sans);letter-spacing:.16em;text-transform:uppercase
 }
-.cs-invite .cs-invite-host {margin-top:1.7em;letter-spacing:.12em;font-size:.68em}
-.cs-invite .cs-invite-title,html body .cs-invite h1.cs-invite-title {
-  font:var(--title-style,normal) var(--title-weight,400) var(--title-size,2.8em)/1.08 var(--title-font,Georgia,serif)!important;
-  color:var(--ink)!important;letter-spacing:var(--tracking,-.035em)!important;
-  text-transform:var(--title-case,none)!important;margin:.36em 0!important;padding:0!important;
-  overflow-wrap:anywhere;max-width:100%;text-align:inherit;text-wrap:balance;
+.cs-invite .cs-invite-host {margin-top:1.4em;letter-spacing:.11em;font-size:.73em}
+html body .cs-invite .cs-invite-copy .cs-invite-title,html body .cs-invite h1.cs-invite-title {
+  font:var(--slant,normal) var(--weight,400) var(--size,2.72em)/1.08 var(--display)!important;
+  text-transform:var(--case,none)!important;letter-spacing:var(--tracking,-.035em)!important;
+  color:var(--ink)!important;margin:.38em 0!important;padding:0!important;text-align:inherit!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;max-width:100%!important
 }
-.cs-invite .cs-invite-message {white-space:pre-line;max-width:min(100%,33em);font:1em/1.55 Georgia,serif}
-.cs-invite .cs-invite-date {font:bold 1.08em/1.4 Georgia,serif;letter-spacing:.045em;margin-top:1.15em}
-.cs-invite .cs-invite-venue {margin-top:.4em;font:normal .95em/1.5 Arial,sans-serif;white-space:pre-line}
-.cs-invite .cs-invite-by {font-style:italic;font-size:.94em;margin-top:1.2em}
-.cs-invite-arch {padding-top:3.7em;--title-style:italic;background:radial-gradient(ellipse at top,var(--tint), transparent 61%),var(--paper)}
-.cs-invite-arch .cs-invite-frame {border-radius:50% 50% 0 0 / 6em 6em 0 0;outline:1px solid var(--foil);outline-offset:.23em}
-.cs-invite-arch .cs-invite-date {border-block:1px solid var(--foil);padding:.4em .65em}
-.cs-invite-bloom {background:linear-gradient(135deg,var(--tint),var(--paper) 29% 70%,var(--tint))}
-.cs-invite-bloom::before,.cs-invite-bloom::after {
-  content:"";position:absolute;width:22%;height:9em;z-index:-1;top:-1em;left:-3%;
-  background:radial-gradient(ellipse 15% 36% at 30% 48%,var(--foil) 96%,transparent),
-    radial-gradient(ellipse 12% 33% at 63% 12%,var(--ink) 95%,transparent),
-    radial-gradient(ellipse 11% 23% at 82% 63%,var(--foil) 95%,transparent);
-  opacity:.52;transform:rotate(44deg)
+.cs-invite .cs-invite-message {white-space:pre-line}
+.cs-invite-letter {display:block;white-space:pre-line;overflow-wrap:anywhere;text-align:left;padding:1.5em;font:16px/1.55 Georgia,serif;color:var(--ink);background:var(--paper)}
+.cs-invite .cs-invite-date {margin:.55em 0 .18em;font:700 1em/1.45 var(--face);letter-spacing:.04em}
+.cs-invite-message + .cs-invite-date {margin-top:1.25em}
+.cs-invite .cs-invite-by {margin-top:1.1em;font-style:italic}
+.cs-type-italic {--slant:italic;--display:"Baskerville","Palatino Linotype",Georgia,serif;--size:3em}
+.cs-type-serif {--display:"Bodoni MT",Didot,Georgia,serif;--tracking:.005em}
+.cs-type-deco {--display:"Palatino Linotype",Georgia,serif;--case:uppercase;--tracking:.1em;--size:2.08em}
+.cs-type-modern {--face:var(--sans);font-family:var(--face);--weight:600;--tracking:-.055em}
+.cs-type-mono {--face:"Courier New",monospace;font-family:var(--face);--weight:700;--size:2.3em}
+.cs-type-mono .cs-invite-heading {font-family:var(--face);letter-spacing:.04em}
+.cs-type-bold {--face:var(--sans);font-family:var(--face);--display:"Arial Black",Impact,sans-serif;--case:uppercase;--weight:900;--size:2.4em}
+.cs-type-playful {--display:"Cooper Black","Arial Rounded MT Bold","Trebuchet MS",sans-serif;--weight:900;--size:2.7em;--tracking:-.055em}
+.cs-type-playful .cs-invite-heading {font:italic bold 1.12em/1.3 Georgia,serif;text-transform:none;letter-spacing:.015em}
+.cs-set-left .cs-invite-copy {text-align:left;padding-left:13.5%;padding-right:17%}
+.cs-set-right .cs-invite-copy {text-align:right;padding-left:17%;padding-right:13.5%}
+.cs-set-split .cs-invite-copy {text-align:left;padding-left:30%;padding-right:10%}
+.cs-set-canopy .cs-invite-heading {letter-spacing:.1em}
+.cs-set-footer .cs-invite-heading {letter-spacing:.12em}
+.cs-set-crest .cs-invite-heading::after,.cs-set-arch .cs-invite-heading::after {
+  content:"";display:block;margin:1.25em auto 0;width:26%;border-bottom:1px solid var(--foil)
 }
-.cs-invite-bloom::after {top:auto;right:-3%;bottom:-1em;left:auto;transform:rotate(224deg)}
-.cs-invite-bloom .cs-invite-frame {border-width:0 1px;border-radius:40%}
-.cs-invite-bloom .cs-invite-motif {order:1;margin:.85em 0 0}
-.cs-invite-deco {--title-size:2.36em;--tracking:.055em;--title-case:uppercase;
-  background:repeating-linear-gradient(45deg,transparent 0 7px,var(--tint) 8px 9px),var(--paper)}
-.cs-invite-deco .cs-invite-frame {background:var(--paper);border:.27em double var(--foil);outline:1px solid var(--foil);outline-offset:.28em}
-.cs-invite-deco .cs-invite-heading,.cs-invite-deco .cs-invite-date {color:var(--foil)}
-.cs-invite-modern {--title-font:Arial,sans-serif;--title-weight:800;--title-size:3.1em;--tracking:-.065em;
-  align-items:flex-start;text-align:left;padding-left:12%;background:linear-gradient(90deg,var(--ink) 5%,var(--tint) 5% 7%,var(--paper) 7%)}
-.cs-invite-modern .cs-invite-frame,.cs-invite-press .cs-invite-frame {border:0}
-.cs-invite-modern .cs-invite-motif {align-self:flex-end}
-.cs-invite-modern .cs-invite-date {border-top:.23em solid var(--ink);padding-top:.65em;font-family:Arial,sans-serif}
-.cs-invite-ribbon {--title-style:italic;--title-size:3em;
-  background:repeating-linear-gradient(90deg,var(--tint) 0 .8em,var(--paper) .8em 1.6em)}
-.cs-invite-ribbon .cs-invite-frame {background:var(--paper);border-radius:42% 42% 1em 1em / 3em 3em 1em 1em;top:1.15em;right:6%;bottom:1.15em;left:6%}
-.cs-invite-ribbon .cs-invite-heading {background:var(--ink);color:var(--paper);padding:.6em 2.1em;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%)}
-.cs-invite-wave {--title-font:"Trebuchet MS",sans-serif;--title-weight:700;--title-size:2.7em;
-  background:radial-gradient(ellipse 85% 40% at 0 -10%,var(--tint) 99%,transparent 100%),radial-gradient(ellipse 85% 37% at 100% 112%,var(--tint) 99%,transparent 100%),var(--paper)}
-.cs-invite-wave .cs-invite-frame {border:none;background:radial-gradient(circle,var(--foil) 20%,transparent 23%) center bottom / 1em 1em repeat-x}
-.cs-invite-wave .cs-invite-date {border-radius:2em;padding:.5em 1em;background:var(--ink);color:var(--paper)}
-.cs-invite-press {align-items:flex-start;text-align:left;--title-size:3.2em;--title-weight:bold;--tracking:-.05em;
-  background:linear-gradient(0deg,var(--tint) .9em,var(--paper) .9em)}
-.cs-invite-press .cs-invite-heading {order:-2;padding-bottom:1em;width:100%;border-bottom:3px solid var(--ink)}
-.cs-invite-press .cs-invite-date {order:-1;font:600 1.1em/1.35 "Courier New",monospace;letter-spacing:0}
-.cs-invite-press .cs-invite-motif {order:2;align-self:flex-end;margin:0}
-.cs-invite-stars {--title-style:italic;--title-size:3.2em;background:radial-gradient(ellipse,var(--tint),var(--paper) 74%)}
-.cs-invite-stars .cs-invite-frame {top:0;right:0;bottom:0;left:0;border:0;
-  background:radial-gradient(circle,var(--foil) .08em,transparent .13em) 0 0 / 2.8em 2.65em,
-    radial-gradient(circle,var(--paper) .07em,transparent .13em) .5em .5em/4em 5em;
-  -webkit-mask-image:linear-gradient(90deg,#000,transparent 14% 86%,#000);mask-image:linear-gradient(90deg,#000,transparent 14% 86%,#000)}
-.cs-invite-stars .cs-invite-motif {border:.1em solid var(--foil);border-radius:50%;width:6.5em;height:6.5em;padding:.3em}
-.cs-invite-post {--title-font:Georgia,serif;--title-weight:700;--title-size:2.35em;
-  background:repeating-linear-gradient(-45deg,var(--ink) 0 1em,var(--paper) 1em 1.75em,var(--foil) 1.75em 2.75em,var(--paper) 2.75em 3.5em)}
-.cs-invite-post .cs-invite-frame {background:var(--paper);top:.5em;right:.5em;bottom:.5em;left:.5em;border:.32em solid var(--paper);box-shadow:inset 0 0 0 1px var(--ink)}
-.cs-invite-post .cs-invite-motif {border:.15em dashed var(--ink);transform:rotate(-7deg);background:var(--tint);margin-bottom:1.4em}
-.cs-invite-post .cs-invite-heading,.cs-invite-post .cs-invite-date {font-family:"Courier New",monospace}
-.cs-invite-line {--title-size:2.05em;--tracking:.12em;--title-case:uppercase;padding-block:3.3em}
-.cs-invite-line .cs-invite-frame {border-width:1px 0;top:1.5em;right:9%;bottom:1.5em;left:9%}
-.cs-invite-line .cs-invite-motif {order:1;margin:1.1em 0 0;width:4.8em;height:3.2em}
-.cs-invite-line .cs-invite-date {font-style:italic;font-weight:normal}
-.cs-invite-tile {--title-weight:700;background:radial-gradient(ellipse at 50% 0,var(--foil) 26%,transparent 27%) 0 0/1.75em 1.75em,
-  radial-gradient(ellipse at 0 50%,var(--foil) 26%,transparent 27%) 0 0/1.75em 1.75em,var(--tint)}
-.cs-invite-tile .cs-invite-frame {background:var(--paper);top:1.2em;right:6%;bottom:1.2em;left:6%;border:.25em double var(--foil);border-radius:2.5em 0}
-.cs-invite-tile .cs-invite-motif {margin-top:.38em}
-.cs-invite-fete {--title-font:"Trebuchet MS",Arial,sans-serif;--title-weight:900;--title-size:3em;
-  background:radial-gradient(circle,var(--foil) 12%,transparent 13%) 0 0/2.8em 3em,
-  radial-gradient(ellipse,var(--ink) 10%,transparent 11%) 1.2em 1.5em/3.5em 4em,var(--tint)}
-.cs-invite-fete .cs-invite-frame {background:var(--paper);top:1.3em;right:6%;bottom:1.3em;left:6%;border:0;border-radius:42% 42% 40% 40% / 4em 4em 3em 3em}
-.cs-invite-fete .cs-invite-heading {transform:rotate(-4deg)}
-.cs-invite-fete .cs-invite-date {border-bottom:.22em solid var(--foil)}
-.cs-invite-proof {font-size:14px}
-.cs-invite-mini {font-size:7px;min-height:21em;height:100%;padding:2.5em 10%}
-.cs-invite-mini .cs-invite-title {font-size:2em!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cs-invite-mini .cs-invite-date {font-size:1.2em;margin-top:.5em}
-.cs-invite-mini .cs-invite-heading {font-size:.95em;letter-spacing:.08em}
-.cs-invite-mini .cs-invite-motif {width:6em;height:4em}
-.cs-invite-mini.cs-invite-arch {padding-top:3.6em}
+.cs-set-medallion .cs-invite-heading,.cs-set-ticket .cs-invite-heading {
+  align-self:center;border:1px solid var(--foil);padding:.45em .92em;border-radius:2em
+}
+.cs-set-poster .cs-invite-date,.cs-set-ticket .cs-invite-date {border-block:1px solid var(--foil);padding:.42em 0}
+.cs-set-diamond .cs-invite-heading::after {content:"";display:block;background:var(--foil);width:.6em;height:.6em;transform:rotate(45deg);margin:1em auto 0}
+.cs-set-center .cs-invite-date {letter-spacing:.09em}
+.cs-invite-mini {font-size:8px}
+.cs-invite-mini .cs-invite-title {hyphens:auto}
+.cs-invite-mini .cs-invite-copy {font-size:1em}
+@supports(font-size:1cqw) {
+  .cs-invite .cs-invite-copy {font-size:clamp(13px,3.36cqw,19px)}
+  .cs-invite-mini .cs-invite-copy {font-size:clamp(6.5px,4.4cqw,11px)}
+}
+#box.cs-themed {max-width:600px;margin:auto}
+#box.cs-themed .cs-invite-guest {margin-bottom:24px}
+
 
 /* Host controls and full-size proof live outside any surrounding form. */
 [data-invitation-picker] {grid-column:1/-1;min-width:0;width:100%;max-width:100%;text-align:left}
