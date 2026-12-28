@@ -1,29 +1,264 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Custom Domains</title><link rel="stylesheet" href="/assets/app.css"><script src="/assets/tenant-branding.js"></script>  
-
-
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Custom Domains · White Label</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/tenant-branding.js"></script>
   <link rel="stylesheet" href="/assets/premium-experience.css">
   <link rel="stylesheet" href="/assets/ultra-luxury.css">
-</head><body><header class="topbar"><div class="brand"><div class="brand-title">Custom Domains</div><small>Use your own branded portal address</small></div><div class="top-actions"><a class="btn" href="/settings.html">← Settings</a></div></header><main style="max-width:1100px;margin:auto"><div class="page-head"><div><h1>Custom Domains</h1><p class="muted">Connect a subdomain such as <b>portal.yourcompany.com</b>. Celebration Suite verifies ownership before the domain is activated.</p></div></div>
-<section class="card"><h2>Add domain</h2><form id="addForm" class="toolbar" novalidate><input id="hostname" name="hostname" placeholder="portal.yourcompany.com" autocomplete="off" required style="min-width:300px"><button id="addBtn" type="submit" class="btn primary">Generate TXT Record</button></form><div id="addMsg" class="muted" role="status" aria-live="polite" style="margin-top:12px"></div><div id="txtResult" hidden style="margin-top:14px" class="notice"><div style="font-weight:800;margin-bottom:8px">DNS verification record</div><div class="muted" style="margin-bottom:8px">Add this TXT record with your DNS provider, then return here and click <b>Verify & Activate</b>.</div><div style="display:grid;gap:8px"><label><span class="muted">Type</span><input id="txtType" readonly value="TXT"></label><label><span class="muted">Name / Host</span><div class="toolbar"><input id="txtName" readonly style="min-width:340px"><button id="copyName" type="button" class="btn">Copy</button></div></label><label><span class="muted">Value</span><div class="toolbar"><input id="txtValue" readonly style="min-width:340px"><button id="copyValue" type="button" class="btn">Copy</button></div></label></div></div></section>
-<section class="card" style="margin-top:16px"><h2>Your domains</h2><div id="domains"><div class="muted">Loading domains…</div></div></section>
-<section class="card" style="margin-top:16px"><h2>How setup works</h2><ol><li>Enter the branded subdomain you want to use.</li><li>Celebration Suite generates a TXT verification record immediately.</li><li>Add that TXT record at your DNS provider.</li><li>Point the subdomain to Celebration Suite using your DNS provider.</li><li>Return here and click <b>Verify & Activate</b>.</li></ol><div class="notice">For safest setup, use a subdomain such as <b>portal.example.com</b> rather than replacing your main marketing website.</div></section></main>
-<script src="/assets/app.js"></script><script src="/assets/runtime-compat.js"></script><script>
-(()=>{
-  const W=window.WLP||{}; const api=W.api, esc=W.esc||((v)=>String(v??''));
-  const form=document.getElementById('addForm'), host=document.getElementById('hostname'), btn=document.getElementById('addBtn'), msg=document.getElementById('addMsg'), list=document.getElementById('domains');
-  const result=document.getElementById('txtResult'), txtName=document.getElementById('txtName'), txtValue=document.getElementById('txtValue');
-  if(typeof api!=='function'){msg.textContent='Domain tools could not start. Refresh the page and try again.';btn.disabled=true;return;}
-  const request=async(path,options={},timeoutMs=15000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),timeoutMs);try{return await api(path,{...options,signal:c.signal})}catch(e){if(e?.name==='AbortError')throw new Error('The domain request timed out. Please try again.');throw e}finally{clearTimeout(t)}};
-  const copy=async(value,button)=>{try{await navigator.clipboard.writeText(value);const old=button.textContent;button.textContent='Copied';setTimeout(()=>button.textContent=old,1200)}catch{window.prompt('Copy this value:',value)}};
-  document.getElementById('copyName').onclick=()=>copy(txtName.value,document.getElementById('copyName'));
-  document.getElementById('copyValue').onclick=()=>copy(txtValue.value,document.getElementById('copyValue'));
-  const showDns=(dns)=>{if(!dns?.name||!dns?.value)return;txtName.value=dns.name;txtValue.value=dns.value;result.hidden=false;result.scrollIntoView({behavior:'smooth',block:'nearest'});};
-  async function load(){try{const d=await request('custom-domains',{},12000);const rows=d.domains||[];list.innerHTML=rows.length?rows.map(x=>`<div class="card" style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h3 style="margin:0">${esc(x.hostname)}</h3><span class="badge ${x.status==='provisioned'?'good':x.status==='verified'?'warn':''}">${esc(x.status)}</span></div><div class="toolbar"><button class="btn primary" data-verify="${esc(x.id)}">Verify & Activate</button>${x.dns_verified_at?`<button class="btn" data-diagnose="${esc(x.id)}">Test DNS & SSL</button>`:''}<button class="btn" data-remove="${esc(x.id)}">Remove</button></div></div><p class="muted">TXT record</p><div class="notice"><code>${esc('_celebration-suite.'+x.hostname)}</code><br><code>${esc('cs-verification='+x.verification_token)}</code></div>${x.last_diagnostic_at?`<p class="muted">Last production check: ${esc(new Date(x.last_diagnostic_at).toLocaleString())} · HTTPS ${x.https_ok?'✓':'needs attention'}${x.dns_target?' · DNS '+esc(x.dns_target):''}</p>`:''}${x.last_error?`<div class="notice" style="margin-top:10px">${esc(x.last_error)}</div>`:''}</div>`).join(''):'<div class="empty">No custom domains yet.</div>';}
-    catch(e){list.innerHTML='<div class="notice">'+esc(e.message||'Could not load custom domains.')+'</div>';}}
-  form.addEventListener('submit',async(e)=>{e.preventDefault();const hostname=host.value.trim();if(!hostname){msg.textContent='Enter a domain such as portal.yourcompany.com.';host.focus();return;}btn.disabled=true;btn.textContent='Generating…';msg.textContent='Creating verification record…';result.hidden=true;try{const r=await request('custom-domains',{method:'POST',body:JSON.stringify({hostname})},15000);showDns(r.dns);msg.textContent=r.existing?'This domain already exists. Here is its TXT verification record.':'TXT record generated. Add it to DNS, then verify the domain.';host.value='';await load();}catch(er){msg.textContent=er?.message||'Could not generate the TXT record. Please try again.';}finally{btn.disabled=false;btn.textContent='Generate TXT Record';}});
-  list.addEventListener('click',async(e)=>{const b=e.target.closest('button');if(!b)return;try{if(b.dataset.verify){b.disabled=true;b.textContent='Checking DNS…';const r=await request('custom-domains?id='+encodeURIComponent(b.dataset.verify),{method:'PATCH',body:JSON.stringify({action:'verify'})},20000);alert(r.provisioned?'Domain verified and activated.':r.netlify_automation_configured?'Domain verified. Provisioning needs attention.':'Domain verified. Add it to your Netlify site domain aliases to finish activation.');await load();}else if(b.dataset.diagnose){b.disabled=true;b.textContent='Testing…';const r=await request('custom-domains?id='+encodeURIComponent(b.dataset.diagnose),{method:'PATCH',body:JSON.stringify({action:'diagnose'})},20000);alert(r.https_ok?'DNS resolves and HTTPS is responding.':('Production check needs attention: '+(r.https_error||('HTTP '+(r.http_status||'no response')))));await load();}else if(b.dataset.remove){if(!confirm('Remove this custom domain?'))return;await request('custom-domains?id='+encodeURIComponent(b.dataset.remove),{method:'DELETE',body:'{}'},15000);await load();}}catch(err){alert(err.message||'Domain action failed.');await load();}});
+  <link rel="stylesheet" href="/assets/brand-setup.css">
+  <link rel="stylesheet" href="/assets/domain-setup.css">
+</head>
+<body class="domain-page">
+<header class="topbar" id="setupBar">
+  <div class="brand"><div class="brand-title">White Label</div></div>
+  <div class="top-actions"><a class="btn" href="/settings.html">← Settings</a></div>
+</header>
+<main id="domainSetup">
+  <h1>Custom domains</h1>
+  <p>Give clients a sign-in address on your own website’s domain. This is optional. You can keep using your current portal link with your business name, logo and colors.</p>
+
+  <section class="card">
+    <h2>1. Choose a client address</h2>
+    <p>Use a new address on a domain you own. If your website is <b>example.com</b>, try <b>portal.example.com</b>. Leave your main website, <b>www</b> and email addresses in place.</p>
+    <form id="addForm" novalidate>
+      <label for="hostname">Client portal address</label>
+      <p id="addressHelp">Enter just the address, without https:// or a page name. This saves the address here and creates a code to prove ownership. It won’t change your website.</p>
+      <div class="field-line">
+        <input id="hostname" name="hostname" placeholder="portal.example.com" inputmode="url" autocapitalize="none" spellcheck="false" autocomplete="off" required aria-describedby="addressHelp addMsg">
+        <button id="addBtn" type="submit" class="btn primary">Get verification code</button>
+      </div>
+      <div id="addMsg" class="feedback" role="status"></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>2. Prove you own the domain</h2>
+    <p>Sign in where you manage your domain, often the company that sold it to you. Open <b>DNS</b> (the settings that direct visitors to your site) and choose <b>Add record</b>. A TXT record stores your proof of ownership.</p>
+    <div id="txtResult" hidden>
+      <h3 tabindex="-1">DNS verification record for <span id="recordHost"></span></h3>
+      <label for="txtType">Record type</label>
+      <input id="txtType" readonly value="TXT">
+      <label for="txtName">Name or host</label>
+      <div class="field-line">
+        <textarea rows="2" id="txtName" readonly aria-describedby="nameHelp"></textarea>
+        <button id="copyName" type="button" class="btn">Copy name</button>
+      </div>
+      <div id="copyNameMsg" role="status"></div>
+      <p id="nameHelp">If your provider adds the domain automatically, leave that ending off the name. For example, if it adds <b>.example.com</b>, enter only <b>_celebration-suite.portal</b> for <b>portal.example.com</b>.</p>
+      <label for="txtValue">Value or content</label>
+      <div class="field-line">
+        <textarea rows="2" id="txtValue" readonly aria-describedby="valueHelp"></textarea>
+        <button id="copyValue" type="button" class="btn">Copy value</button>
+      </div>
+      <p id="valueHelp">Paste the entire value, including <b>cs-verification=</b>. Leave the refresh interval (TTL) at its default and save the new record.</p>
+      <div id="copyValueMsg" role="status"></div>
+    </div>
+    <p id="recordHint">Get your code above or choose <b>Show DNS record</b> beside a saved address below. Add a new record without replacing any existing ones.</p>
+    <details>
+      <summary>Someone else manages my website</summary>
+      <p>Send your website manager the client address and all three fields above. Ask them to add the TXT record and let you know when it’s saved. Keep your account password private.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>3. Connect and test your address</h2>
+    <p>After saving the TXT record, choose <b>Verify ownership</b> below. We’ll check the code and try to add the address to the portal’s hosting service, Netlify.</p>
+    <details open>
+      <summary>How do I direct visitors to the portal?</summary>
+      <p>Ask your Celebration Suite administrator to confirm the address is listed as a domain alias on the portal’s Netlify site. Ask for the exact destination for your address.</p>
+      <p>If they provide a CNAME destination, add a separate <b>CNAME</b> record in DNS. For <b>portal.example.com</b>, use <b>portal</b> as the name if the provider adds <b>.example.com</b>. Paste the destination into <b>Target</b> and save. If the name is in use, check with your website manager before changing anything.</p>
+      <p>Keep the TXT record. Once the host sets up the security certificate, use <b>Test connection</b> to check DNS and the secure connection (HTTPS). A response alone cannot confirm the right page is there.</p>
+    </details>
+    <p><b>Before you share</b> · Open the sign-in link in a private window. Check that the address stays on your domain and the page shows your business name, logo and sign-in form. If anything is missing, ask your hosting administrator to check the destination.</p>
+    <div class="feedback" id="domainMsg" role="status" tabindex="-1"></div>
+    <div id="domains">Loading saved addresses…</div>
+  </section>
+</main>
+<script src="/assets/app.js"></script>
+<script src="/assets/runtime-compat.js"></script>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const {api, esc} = window.WLP || {};
+  const form = document.getElementById('addForm');
+  const host = byId('hostname'), btn = byId('addBtn'), list = byId('domains');
+  const msg = byId('addMsg'), notice = byId('domainMsg'), result = byId('txtResult');
+  const validHost = name => name.length <= 253 && name.includes('.') &&
+    name.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label)) &&
+    !/^\d+$/.test(name.split('.').pop());
+  if (typeof api !== 'function' || typeof esc !== 'function') {
+    msg.textContent = 'Domain tools could not start. Refresh the page and try again.';
+    list.textContent = '';
+    btn.disabled = true;
+    return;
+  }
+
+  async function request(path, options = {}, timeoutMs = 15000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await api(path, {...options, signal:controller.signal});
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error('The request timed out. Refresh to check your saved addresses before retrying.');
+      if (error.status === 401) throw new Error('Sign in again, then reopen Custom domains from Settings.');
+      if (/verification TXT record was not found/i.test(error.message)) {
+        throw new Error('We couldn’t find the code yet. Choose Show DNS record and check the name and value, including any ending your provider adds. DNS updates can take time. Wait and try again.');
+      }
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function showRecord(hostname, dns) {
+    byId('recordHost').textContent = hostname;
+    byId('txtName').value = dns.name;
+    byId('txtValue').value = dns.value;
+    byId('copyNameMsg').textContent = byId('copyValueMsg').textContent = '';
+    byId('recordHint').hidden = true;
+    result.hidden = false;
+    result.querySelector('h3').focus();
+    result.scrollIntoView({block:'nearest'});
+  }
+  for (const field of ['Name','Value']) {
+    byId('copy'+field).onclick = async () => {
+      const input = byId('txt'+field);
+      try {
+        await navigator.clipboard.writeText(input.value);
+        byId('copy'+field+'Msg').textContent = field + ' copied. Paste it into your new TXT record.';
+      } catch {
+        input.select();
+        byId('copy'+field+'Msg').textContent = 'Copy the selected text using your device’s Copy command.';
+      }
+    };
+  }
+
+  function domainRow(row) {
+    const verified = !!row.dns_verified_at;
+    const checked = !!row.last_diagnostic_at;
+    const linked = row.status === 'provisioned';
+    const next = !verified ? 'Waiting for ownership verification.' :
+      checked && row.https_ok ? 'A secure server responded. Confirm the sign-in page shows your business before sharing.' :
+      linked ? 'Ownership verified. Your hosting alias is set. Check the DNS destination and test the connection.' :
+      'Ownership verified. Ask your administrator to confirm the Netlify alias and DNS destination, then test the connection.';
+    return `<article data-id="${esc(row.id)}" aria-label="${esc(row.hostname)}">
+      <h3>${esc(row.hostname)}</h3>
+      <p>${next}</p>
+      ${checked ? `<p>Last test on ${esc(new Date(row.last_diagnostic_at).toLocaleString())} · HTTPS ${row.https_ok ? 'responded' : 'needs attention'} · DNS destination ${esc(row.dns_target || 'unknown')}</p>` : ''}
+      ${row.last_error ? `<p class="problem">Last issue reported by the host<br>${esc(row.last_error)}</p>` : ''}
+      <div class="domain-actions">
+        <button class="btn" data-action="record" aria-controls="txtResult">Show DNS record</button>
+        <button class="btn ${verified ? '' : 'primary'}" data-action="verify">${verified ? 'Retry verification' : 'Verify ownership'}</button>
+        ${verified ? '<button class="btn primary" data-action="diagnose">Test connection</button>' : ''}
+        ${verified && checked && row.https_ok && validHost(row.hostname) ? `<a class="btn" href="https://${esc(row.hostname)}/client-login.html" target="_blank" rel="noopener noreferrer">Open sign-in page ↗</a>` : ''}
+        <button class="btn remove" data-action="remove">Remove address</button>
+      </div>
+    </article>`;
+  }
+
+  let rows = [], loadNumber = 0;
+  async function load() {
+    const current = ++loadNumber;
+    try {
+      const data = await request('custom-domains', {}, 12000);
+      if (current !== loadNumber) return;
+      if (!Array.isArray(data.domains)) throw new Error('Refresh the page or sign in again.');
+      rows = data.domains;
+      list.innerHTML = rows.length ? rows.map(domainRow).join('') : 'No addresses saved yet. Start with step 1.';
+    } catch (error) {
+      if (current === loadNumber) list.textContent = 'Couldn’t load saved addresses. ' + error.message;
+    }
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const hostname = host.value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '').replace(/\.$/, '');
+    if (!validHost(hostname)) {
+      msg.textContent = 'Enter an address such as portal.example.com without spaces, a page path or an email address.';
+      host.setAttribute('aria-invalid','true');
+      host.focus();
+      return;
+    }
+    host.removeAttribute('aria-invalid');
+    btn.disabled = true;
+    list.querySelectorAll('button').forEach(b => b.disabled = true);
+    btn.textContent = 'Generating…';
+    msg.textContent = 'Creating verification record…';
+    notice.textContent = '';
+    result.hidden = true;
+    byId('recordHint').hidden = false;
+    try {
+      const response = await request('custom-domains', {method:'POST', body:JSON.stringify({hostname})});
+      if (!response.dns?.name || !response.dns.value) throw new Error('Couldn’t get a code. Check your saved addresses below and try again.');
+      showRecord(hostname, response.dns);
+      msg.textContent = response.existing ? 'Already saved. Your existing code is shown below.' : 'Address saved. Add the TXT record in step 2.';
+      host.value = '';
+      await load();
+    } catch (error) {
+      msg.textContent = error.message;
+    } finally {
+      btn.disabled = false;
+      list.querySelectorAll('button').forEach(b => b.disabled = false);
+      btn.textContent = 'Get verification code';
+    }
+  });
+
+  list.addEventListener('click', async e => {
+    const button = e.target.closest('button[data-action]');
+    if (!button) return;
+    const row = rows.find(item => item.id === button.closest('article').dataset.id);
+    if (!row) return;
+    const action = button.dataset.action;
+    if (action === 'record') {
+      showRecord(row.hostname, {name:'_celebration-suite.' + row.hostname, value:'cs-verification=' + row.verification_token});
+      return;
+    }
+    if (action === 'remove' && !confirm(`Remove ${row.hostname} from this account? Clients may lose access through this address. This leaves DNS records and hosting aliases in place. Continue?`)) return;
+    const removing = action === 'remove';
+    list.querySelectorAll('button').forEach(b => b.disabled = true);
+    btn.disabled = true;
+    notice.textContent = removing ? 'Removing address…' : action === 'verify' ? 'Checking ownership…' : 'Testing DNS and HTTPS…';
+    notice.focus();
+    try {
+      const response = await request('custom-domains?id=' + encodeURIComponent(row.id), {
+        method:removing ? 'DELETE' : 'PATCH', body:JSON.stringify(removing ? {} : {action})
+      }, 20000);
+      if (!response.ok) throw new Error('We couldn’t confirm this change. Refresh the page and check the address.');
+      let message;
+      if (removing) {
+        if (byId('recordHost').textContent === row.hostname) {
+          result.hidden = true;
+          byId('recordHint').hidden = false;
+          msg.textContent = '';
+        }
+        message = 'Removed from this account. Ask your administrator to clean up the old DNS records and hosting alias.';
+      } else if (action === 'verify') {
+        message = response.provisioned ? 'Verified and added to hosting. Confirm the DNS destination and test the connection.' :
+          'Ownership verified. Ask your administrator to add the address to the portal’s Netlify site and confirm the DNS destination.';
+      } else if (!response.dns_ok) {
+        message = 'No DNS destination found. Confirm the target with your administrator, allow time for DNS to update and test again.';
+      } else if (!response.https_ok) {
+        message = 'DNS found. Ask your administrator to check the hosting alias and security certificate, then test again.';
+      } else if (response.http_status >= 400) {
+        message = 'The server responded, but the sign-in page returned HTTP ' + response.http_status + '. Ask your administrator to check the page before sharing.';
+      } else {
+        message = 'A secure server responded. Open the sign-in page and confirm your branding before sharing.';
+      }
+      notice.textContent = row.hostname + ' — ' + message;
+    } catch (error) {
+      notice.textContent = row.hostname + ' — ' + error.message;
+    } finally {
+      await load();
+      btn.disabled = false;
+    }
+  });
   load();
 })();
 </script>
-<link rel="stylesheet" href="/assets/premium-experience.css"><link rel="stylesheet" href="/assets/ultra-luxury.css"><script src="/assets/premium-experience.js" defer></script><script src="/assets/ultra-luxury.js" defer></script></body></html>
+<script src="/assets/premium-experience.js" defer></script>
+<script src="/assets/ultra-luxury.js" defer></script>
+</body>
+</html>

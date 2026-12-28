@@ -1,0 +1,57 @@
+#domainSetup {
+  max-width: 900px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 40px) 16px 80px;
+  color: #453e47;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#domainSetup h1, #domainSetup h2, #domainSetup h3 {
+  color: #38253f;
+  font-family: Georgia, serif;
+  margin: 0 0 10px;
+  letter-spacing: -.02em;
+}
+#domainSetup h1 {font-size: clamp(32px, 5vw, 44px)}
+#domainSetup h2 {font-size: clamp(22px, 4vw, 28px)}
+#domainSetup h3 {font-size: 21px; scroll-margin-top: 110px}
+#domainSetup p {margin: 8px 0 14px}
+#domainSetup .card {
+  background: white;
+  padding: clamp(16px, 3vw, 28px);
+  margin: 20px 0;
+}
+#domainSetup label {display: block; font-size: 15px !important; color: #35273a; font-weight: 700; margin: 14px 0 6px}
+#domainSetup .field-line {display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px}
+#domainSetup input {width: 100%; min-width: 0; font-size: 16px}
+#domainSetup .btn {min-height: 44px}
+#domainSetup .btn.primary {background: #375b4c !important; border-color: #375b4c !important; color: white !important}
+#domainSetup .btn.primary:hover {background: #234236 !important}
+#domainSetup .remove, #domainSetup .problem {color: #8b3439 !important}
+#domainSetup summary {font-weight: 700; color: #375b4c; cursor: pointer; padding: 10px 0}
+#domainSetup #txtResult, #domainSetup .feedback:not(:empty) {
+  background: #f5f3ed;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px 0;
+  scroll-margin-top: 110px;
+}
+#domainSetup #domains, #domainSetup article + article {margin-top: 14px; padding-top: 18px; border-top: 1px solid #dfdbd6}
+#domainSetup [hidden] {display: none !important}
+@media (max-width: 560px) {
+  #domainSetup .field-line {grid-template-columns: minmax(0, 1fr)}
+  #domainSetup textarea {min-height: 104px !important}
+  #domainSetup .btn {width: 100%}
+}
+html body.domain-page .topbar {background: #f5f2ed !important}
+#domainSetup input, #domainSetup textarea {padding: 10px 12px !important}
+#domainSetup textarea {
+  min-width: 0;
+  width: 100%;
+  min-height: 74px !important;
+  font: 16px/1.5 monospace;
+  resize: vertical;
+  word-break: break-all;
+}
+#domainSetup .domain-actions {display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr))}
+#domainSetup [id^="copy"][role="status"] {color: #375b4c; font-weight: 600}

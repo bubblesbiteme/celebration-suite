@@ -1,0 +1,157 @@
+/* Keep setup controls legible even while experimenting with very light colors. */
+html body.setup-page .topbar {background:#f6f4ef!important}
+body.setup-page .topbar .brand-title {max-width:35vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#37243f!important}
+#brandSetup {
+  --leaf:#31584b;--plum:#38253f;--soft:#f5f5ef;--rule:#e5e1da;
+  max-width:1160px; margin:auto; padding:clamp(20px,3vw,40px) 20px 125px;
+  color:#413945;font:16px/1.5 Arial,sans-serif; overflow-wrap:anywhere;
+}
+#brandSetup * {box-sizing:border-box;min-width:0;scroll-margin-top:115px}
+#brandSetup [hidden] {display:none!important}
+#brandSetup h1,#brandSetup h2,#brandSetup h3 {font:normal 27px/1.18 Georgia,serif;letter-spacing:-.025em;margin:0;color:var(--plum)}
+#brandSetup h1 {font-size:clamp(34px,4vw,48px)}
+#brandSetup h3 {font-size:22px;margin:12px 0}
+#brandSetup p {color:#5b555d;font-size:15px;line-height:1.55;margin:9px 0 15px}
+#brandSetup .intro {max-width:72ch;font-size:16px;margin:10px 0}
+#brandSetup a,#brandSetup .link {color:var(--leaf);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+#brandSetup a:hover,#brandSetup .link:hover {color:#172d26}
+#brandSetup .jump {display:flex;flex-wrap:wrap;margin:12px -4px 22px;position:static;background:transparent}
+#brandSetup .jump a {padding:6px 11px;background:#fff;border:1px solid #dbded5;font-size:14px;border-radius:20px;text-decoration:none;margin:4px}
+#brandSetup .jump a:hover {background:#edf2ea}
+#brandSetup .studio {display:grid;grid-template-columns:minmax(0,1.42fr) minmax(330px,1fr);align-items:start;gap:22px}
+#brandSetup .sheet {background:#fff;border:1px solid var(--rule);border-radius:22px;padding:clamp(20px,2.35vw,32px);box-shadow:0 7px 25px #362a3108}
+#brandSetup .step,#brandSetup .preview-heading {display:flex;align-items:center}
+#brandSetup .step span {flex:none;display:grid;place-items:center;width:32px;height:32px;background:#ebf1eb;color:var(--leaf);font-weight:650;border-radius:50%;margin-right:12px}
+#brandSetup form,#brandSetup fieldset {display:block;border:none;margin:0;padding:0}
+#brandSetup .field {display:block;margin:18px 0 0}
+#brandSetup .fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+#brandSetup .field p,#brandSetup .logo-block p,#brandSetup #previewHelp {margin:6px 0 0;color:#635d64;font-size:14px;line-height:1.5}
+#brandSetup label {display:block;margin:0 0 6px;font:650 15px/1.4 Arial,sans-serif;letter-spacing:normal;text-transform:none;color:#352c39}
+#brandSetup label small {font-weight:400;color:#68616a;font-size:14px;margin-left:4px}
+#brandSetup input,#brandSetup select {width:100%;max-width:100%;padding:11px 13px!important;font:16px/1.4 Arial,sans-serif;color:#28202b!important;background-color:#fff!important;border:1px solid #c5c7c0!important;border-radius:10px;min-height:46px}
+#brandSetup input::placeholder {color:#706973}
+#brandSetup button {cursor:pointer;font:650 14px/1.4 Arial,sans-serif;padding:11px 14px;border-radius:10px;border:1px solid #d8dcd5;color:#254b3d;background:white;box-shadow:none;letter-spacing:0;white-space:normal;text-transform:none}
+#brandSetup button:disabled {opacity:.55;cursor:wait}
+#brandSetup .link {border:0;background:none;padding:9px 0}
+#brandSetup :focus-visible {outline:3px solid #916534!important;outline-offset:3px}
+#brandSetup .logo-block {display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;margin:20px 0 0}
+#brandSetup .logo-tile {border-radius:15px;background:#f7f6f1;border:1px solid var(--rule);height:88px;display:grid;place-items:center}
+#brandSetup .logo-tile img {max-width:75px;max-height:72px}
+#brandSetup input[type=file] {min-height:40px;padding:0!important;font-size:14px;background:none!important;border:0!important;border-radius:0}
+#brandSetup input::file-selector-button {font:inherit;font-weight:650;border-radius:9px;color:var(--leaf);background:#eef2ec;border:0;margin-right:10px;padding:10px;cursor:pointer}
+#brandSetup summary {cursor:pointer;list-style:none;display:flex;align-items:center;color:var(--plum);font-weight:650;padding:20px 0}
+#brandSetup summary::-webkit-details-marker {display:none}
+#brandSetup summary::after {content:'+';margin-left:auto;font:24px/1 Georgia;color:var(--leaf);padding-left:8px}
+#brandSetup details[open]>summary::after {content:'–'}
+#brandSetup .inline>summary {font-size:15px;color:var(--leaf);padding:13px 0}
+#brandSetup .inline>summary::after {margin-left:0}
+#brandSetup .inline[open]>.field {margin-top:0}
+#brandSetup #colors {padding-top:23px;margin-top:8px;border-top:1px solid var(--rule)}
+#brandSetup #palettes {display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#brandSetup #palettes button {display:flex;align-items:center;padding:12px}
+#brandSetup #palettes button span {display:inline-block;width:17px;height:17px;border-radius:50%;margin-right:3px}
+#brandSetup #palettes button span:last-of-type {margin-right:10px}
+#brandSetup #palettes [aria-pressed=true],#brandSetup #palettes button:hover {border-color:var(--leaf);box-shadow:inset 0 0 0 1px var(--leaf);background:#f5f8f5}
+#brandSetup .color-pair {display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px}
+#brandSetup .color-pair input[type=color] {padding:2px 4px!important;cursor:pointer;height:46px}
+#brandSetup #contrast,#brandSetup .caution,#brandSetup .test,#brandSetup .keys {background:#fff6e7;border-radius:12px;padding:12px 15px;margin:12px 0;color:#664828;font-size:14px}
+#brandSetup #contrast p {margin:0;font-size:14px;color:inherit}
+#brandSetup #contrast button {padding-bottom:0}
+#brandSetup .save-row {display:flex;flex-wrap:wrap;align-items:center;margin-top:11px}
+#brandSetup .save {font-size:16px;border:0;background:#31584b!important;color:white!important;padding:13px 22px;margin-right:18px}
+#brandSetup .save:hover {background:#203d33!important}
+#brandSetup [role=status] {display:block;color:var(--leaf);font-size:14px;font-weight:600;flex-basis:100%}
+#brandSetup [role=status]:not(:empty) {margin:8px 0}
+#brandSetup [role=status].bad {color:#963728}
+#brandSetup #brandPreview {position:sticky;top:104px;background:#f1f2ec;padding:clamp(16px,2vw,26px);max-height:calc(100vh - 128px);overflow:auto}
+#brandSetup #sampleState {margin-left:auto;font-size:13px;color:#425d50;font-weight:650}
+#brandSetup .switcher {display:grid;grid-template-columns:1fr 1fr;margin:17px 0;background:#e1e5dc;border-radius:12px;padding:4px}
+#brandSetup .switcher button {background:none;border:0;padding:9px 12px}
+#brandSetup .switcher [aria-pressed=true] {background:white;box-shadow:0 2px 6px #17372c18}
+#brandSetup .paper {overflow:hidden;border-radius:16px;background:white;box-shadow:0 6px 17px #3327300b;border-bottom:7px solid var(--sample-accent)}
+#brandSetup .mast {display:flex;align-items:center;background:var(--sample-secondary);padding:18px 22px;color:white;border-top:6px solid var(--sample-primary);font:normal 19px/1.25 Georgia,serif}
+#brandSetup .mast img {width:60px;height:50px;flex:none;object-fit:contain;background:white;padding:5px;border-radius:9px;margin-right:14px}
+#brandSetup .sample-body {padding:clamp(18px,2.2vw,30px);color:var(--sample-body_text)}
+#brandSetup .sample-body p {color:inherit;margin-bottom:20px}
+#brandSetup #portalSample>span:first-child {letter-spacing:.14em;font-weight:700;font-size:11px}
+#brandSetup .sample-title {font:normal 32px/1.15 Georgia,serif;margin-top:10px;color:var(--sample-heading_text)}
+#brandSetup .sample-action {display:inline-block;padding:11px 16px;border-radius:10px;font-size:15px;font-weight:700;background:var(--sample-primary);color:var(--sample-button_text)}
+#brandSetup #emailSample {color:#222;font-family:Arial,sans-serif}
+#brandSetup #previewHelp {margin-top:16px}
+#brandSetup #check a {display:block}
+#brandSetup .mobile-link {display:none}
+#brandSetup .extras,#brandSetup .more {margin-top:22px}
+#brandSetup .extras details {border-top:1px solid var(--rule)}
+#brandSetup .extras details[open] {padding-bottom:16px}
+#brandSetup .extras details>summary span {margin-left:auto;padding-left:8px;font-size:14px;color:var(--leaf);font-weight:500;text-align:right}
+#brandSetup .extras details>summary::after {margin-left:12px}
+#brandSetup .extras summary + p,#brandSetup .extras fieldset>p:first-child {margin-top:0}
+#brandSetup .test,#brandSetup .keys {background:#f1f5f0;color:#354d42}
+#brandSetup .test {margin-top:18px}
+#brandSetup .more summary {padding:0}
+#brandSetup .more .fields {grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+#brandSetup .more a {display:block;font-size:14px;padding:7px 0}
+@media(max-width:980px) {
+  #brandSetup .studio {grid-template-columns:minmax(0,1fr)}
+  #brandSetup #brandPreview {position:static;max-height:none;overflow:visible}
+  #brandSetup .mobile-link {display:block;width:fit-content;margin:12px 0;font-size:15px}
+}
+@media(max-width:650px) {
+  #brandSetup {padding:18px 12px 120px}
+  #brandSetup .sheet {padding:18px 16px;border-radius:16px}
+  #brandSetup .fields,#brandSetup .more .fields {grid-template-columns:1fr}
+  #brandSetup .jump a {font-size:13px}
+  #brandSetup h2 {font-size:23px}
+  #brandSetup .logo-block {grid-template-columns:1fr;gap:10px}
+  #brandSetup .save {width:100%;margin-right:0}
+  #brandSetup .save-row {justify-content:center}
+  #brandSetup .extras details>summary {flex-wrap:wrap}
+  #brandSetup .extras details>summary span {order:3;text-align:left;padding:4px 0 0;flex-basis:100%}
+  #brandSetup .extras details>summary::after {margin-left:auto}
+  #brandSetup #palettes button {flex-wrap:wrap;justify-content:center;font-size:13px;padding:10px 7px}
+}
+@media(max-width:440px) {
+  #brandSetup #palettes button {display:grid;grid-template-columns:repeat(3,18px);justify-content:center;gap:5px;font-size:13px}
+  #brandSetup #palettes button span {width:18px;margin:0;height:14px;border-radius:4px}
+  #brandSetup #palettes button strong {grid-column:1/-1}
+  #brandSetup #palettes button span:last-of-type {margin-right:2px}
+
+  #brandSetup .jump a {padding:8px 9px}
+}
+/* These two settings pages share the planner's search and help controls. */
+#setupBar .top-actions {display:flex;align-items:center;gap:8px}
+#setupBar .brand small, #setupBar .brand-title, #setupBar .cs-command-trigger, #setupBar .cs-command-trigger * {color:#37243f!important}
+#setupBar .cs-command-trigger {background:white!important;border:1px solid #d9d5d3!important}
+#setupBar .cs-command-trigger kbd {background:#f5f4f1!important}
+#brandSetup input::-webkit-file-upload-button {font:inherit;font-weight:650;border-radius:9px;color:var(--leaf);background:#eef2ec;border:0;margin-right:10px;padding:10px;cursor:pointer}
+#brandSetup input:disabled {cursor:wait}
+@media(max-width:700px) {
+  #setupBar .brand-mark {display:none!important}
+  #setupBar .brand {flex:1;min-width:0}
+  #setupBar .brand-title {max-width:100%;font-size:16px!important}
+  #setupBar .top-actions {max-width:none!important;overflow:visible!important;flex:none!important}
+  #setupBar .top-actions .btn {padding:7px 9px!important;margin-left:3px}
+  #setupBar .cs-command-trigger kbd,#setupBar .cs-command-trigger span {display:none}
+}
+@media(max-width:545px) {
+  html.cs-ultra-luxury body.setup-page .cs-nav-dock {
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));height:106px!important;
+    gap:2px!important;padding:5px!important;left:8px!important;right:8px!important
+  }
+  html.cs-ultra-luxury body.setup-page .cs-nav-link {min-width:0;width:auto;height:46px!important}
+  html.cs-ultra-luxury body.setup-page .cs-nav-link span {font:10px Arial,sans-serif!important}
+  html.cs-ultra-luxury body.setup-page .cs-nav-link.active:before {display:none}
+  #brandSetup * {scroll-margin-bottom:130px}
+}
+@media(max-width:460px) {
+  #setupBar .brand {display:none!important}
+  #setupBar .top-actions {width:100%;justify-content:space-between}
+  #setupBar .cs-command-trigger span {display:inline}
+}
+#brandSetup .skip {display:inline-block;margin-top:8px;font-size:14px}
+#brandSetup #brandingActions {scroll-margin-top:180px}
+#brandSetup .field [aria-invalid=true] {border-color:#963728!important}
+#brandSetup #smtpFields>p,#brandSetup #resendFields>p {margin:18px 0 0}
+#brandSetup .extras .keys {margin-top:0}
+#brandSetup #providerFields .fields {margin-bottom:15px}
+#brandSetup .field .field-error {color:#963728;font-weight:600}

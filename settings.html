@@ -1,25 +1,344 @@
-<!doctype html><html lang="en"><head><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#38223f"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>Brand & Integrations</title><link rel="stylesheet" href="/assets/app.css">  
-
-
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#38223f">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <title>Branding &amp; white label · Settings</title>
+  <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/premium-experience.css">
   <link rel="stylesheet" href="/assets/ultra-luxury.css">
-</head><body><header class="topbar"><div class="brand"><div class="brand-mark product-mark"><img src="/assets/celebration-suite-mark.svg" alt="Celebration Suite"></div><div><div class="brand-title">Celebration Suite</div><small>Brand & Integrations</small></div></div><div class="top-actions"><a class="btn" href="/app.html">← Dashboard</a></div></header><main style="max-width:1100px;margin:auto"><div class="page-head"><div><h1>White-Label Settings</h1><p class="muted">These settings control what your clients see and which business accounts send email or collect payments.</p></div></div><form id="settingsForm" class="grid cols-2"><div class="card grid"><h2>Brand</h2><p class="muted">Your brand is used throughout the planner, client portal and client-facing links. If you do not upload a logo, Celebration Suite is used by default.</p><div class="field"><label>Business name</label><input id="businessName" name="business_name"></div><div class="field"><label>Logo</label><div class="logo-upload-row"><img id="logoPreview" src="/assets/celebration-suite-mark.svg" alt="Brand logo preview"><div><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"><div class="muted">PNG, JPG, WEBP, GIF or SVG · max 3 MB</div></div></div><input id="logoUrl" name="logo_url" type="hidden"></div><div class="grid cols-3"><div class="field"><label>Primary</label><input id="primaryColor" name="primary" type="color"></div><div class="field"><label>Secondary</label><input id="secondaryColor" name="secondary" type="color"></div><div class="field"><label>Accent</label><input id="accentColor" name="accent" type="color"></div></div><div class="grid cols-3"><div class="field"><label>Heading font color</label><input id="headingTextColor" name="heading_text" type="color"></div><div class="field"><label>Body font color</label><input id="bodyTextColor" name="body_text" type="color"></div><div class="field"><label>Button font color</label><input id="buttonTextColor" name="button_text" type="color"></div></div><div class="brand-preview" id="brandPreview"><div class="brand-preview-head"><img class="brand-preview-logo" id="previewLogo" src="/assets/celebration-suite-mark.svg" alt=""><strong id="previewName">Celebration Suite</strong></div><div class="brand-preview-body"><strong>Client-facing preview</strong><p>This is how your saved colors and logo will begin to appear throughout the platform.</p><span class="brand-preview-accent">Primary action</span></div></div><div class="toolbar"><button id="resetBrand" class="btn" type="button">Reset to Celebration Suite defaults</button></div><div class="brand-usage"><div><strong>Planner</strong><br><span class="muted">Headers, navigation, actions</span></div><div><strong>Client portal</strong><br><span class="muted">Login, portal, shared tools</span></div><div><strong>Client links</strong><br><span class="muted">RSVP, tickets, proposals, questionnaires, payments</span></div></div><div class="field"><label>Email sender name</label><input name="from_name"></div><div class="field"><label>Reply-to email</label><input name="reply_to_email" type="email"></div></div><div id="integrations" class="card grid"><h2>Email Integration</h2><p class="muted">Use your own email provider. Credentials are encrypted before storage.</p><div class="field"><label>Provider</label><select name="email_provider"><option value="">Do not change</option><option value="resend">Resend</option><option value="smtp">SMTP</option></select></div><div class="field"><label>API key (Resend)</label><input name="email_api_key" type="password"></div><div class="field"><label>From email</label><input name="from_email" type="email"></div><div class="grid cols-2"><div class="field"><label>SMTP host</label><input name="smtp_host"></div><div class="field"><label>SMTP port</label><input name="smtp_port"></div></div><div class="grid cols-2"><div class="field"><label>SMTP user</label><input name="smtp_user"></div><div class="field"><label>SMTP password</label><input name="smtp_pass" type="password"></div></div><div id="emailStatus" class="badge">Not checked</div></div><div class="card grid" style="grid-column:1/-1"><h2>SMS Messaging</h2><p class="muted">Connect a Telnyx number to send client text messages from the Communications Center.</p><div class="grid cols-2"><div class="field"><label>Telnyx API key</label><input name="sms_api_key" type="password"></div><div class="field"><label>Sending number</label><input name="sms_from_number" placeholder="+17025551234"></div></div><div id="smsStatus" class="badge">Not connected</div><p class="muted">Credentials are encrypted at rest and never returned to the browser.</p></div><div class="card grid" style="grid-column:1/-1"><h2>Stripe Payments</h2><p class="muted">Optional. Connect the planner's own Stripe account so invoice payment links pay the planner directly.</p><div class="field"><label>Stripe secret key</label><input name="stripe_secret_key" type="password" placeholder="sk_live_… or sk_test_…"></div><div id="stripeStatus" class="badge">Not connected</div><p class="muted">The key is encrypted at rest. The browser never receives the stored key back.</p></div><div class="card" style="grid-column:1/-1"><h2>Connected Apps</h2><div class="toolbar"><a class="btn primary" href="/integration-health.html">Integration & Account Health</a><a class="btn" href="/calendar.html">Google Calendar</a><a class="btn" href="/accounting.html">QuickBooks Online</a><a class="btn" href="/security.html">Security / 2FA</a></div><p class="muted">Calendar and accounting use OAuth connections; credentials remain server-side.</p></div><div class="card" style="grid-column:1/-1"><h2>Help & Learning</h2><div class="toolbar"><a class="btn primary" href="/getting-started.html">Getting Started</a><a class="btn" href="/knowledge-base.html">Knowledge Base</a><a class="btn" href="/support.html">Support</a></div><p class="muted">Step-by-step guides for setup, every major workflow, integrations, and troubleshooting.</p></div><div class="card" style="grid-column:1/-1"><h2>Account & Platform</h2><div class="toolbar"><a class="btn" href="/onboarding.html">Setup Checklist</a><a class="btn" href="/billing.html">Plan & Billing</a><a class="btn" href="/automations.html">Automations</a><a class="btn" href="/commerce.html">Booking & Rentals</a><a class="btn" href="/backup.html">Backup & Export</a></div><p class="muted">Less-used platform controls live here instead of crowding the main dashboard.</p></div><div style="grid-column:1/-1"><button class="btn primary">Save Settings</button> <span id="msg"></span></div></form><section class="card" style="margin-top:16px"><h2>White-label infrastructure</h2><p class="muted">Control your branded client address and production connections.</p><div class="toolbar"><a class="btn" href="/custom-domains.html">Custom Domains</a><a class="btn" href="/integration-health.html">Integration Health</a><a class="btn" href="/notifications.html">Browser Notifications</a></div></section></main><script src="/assets/app.js"></script><script src="/assets/tenant-branding.js"></script><script src="/assets/runtime-compat.js"></script><script>
-const settingsForm=document.getElementById('settingsForm'),msg=document.getElementById('msg'),emailStatus=document.getElementById('emailStatus'),stripeStatus=document.getElementById('stripeStatus'),smsStatus=document.getElementById('smsStatus');
-const logoFile=document.getElementById('logoFile'),logoUrl=document.getElementById('logoUrl'),logoPreview=document.getElementById('logoPreview'),previewLogo=document.getElementById('previewLogo'),previewName=document.getElementById('previewName'),businessName=document.getElementById('businessName'),primaryColor=document.getElementById('primaryColor'),secondaryColor=document.getElementById('secondaryColor'),accentColor=document.getElementById('accentColor'),headingTextColor=document.getElementById('headingTextColor'),bodyTextColor=document.getElementById('bodyTextColor'),buttonTextColor=document.getElementById('buttonTextColor'),brandPreview=document.getElementById('brandPreview');
-const defaults={logo:'/assets/celebration-suite-mark.svg',primary:'#A9B89A',secondary:'#37243F',accent:'#D9BE8C',heading_text:'#1D191F',body_text:'#4F4852',button_text:'#FFFFFF'};
-function updatePreview(){const logo=logoUrl.value||defaults.logo;logoPreview.src=previewLogo.src=logo;previewName.textContent=businessName.value||'Celebration Suite';brandPreview.style.setProperty('--preview-primary',primaryColor.value||defaults.primary);brandPreview.style.setProperty('--preview-secondary',secondaryColor.value||defaults.secondary);brandPreview.style.setProperty('--preview-accent',accentColor.value||defaults.accent);brandPreview.style.color=bodyTextColor.value||defaults.body_text;previewName.style.color=headingTextColor.value||defaults.heading_text;const action=brandPreview.querySelector('.brand-preview-accent');if(action)action.style.color=buttonTextColor.value||defaults.button_text}
-[businessName,primaryColor,secondaryColor,accentColor,headingTextColor,bodyTextColor,buttonTextColor].forEach(el=>el.addEventListener('input',updatePreview));
-document.getElementById('resetBrand').onclick=()=>{logoUrl.value='';logoFile.value='';primaryColor.value=defaults.primary;secondaryColor.value=defaults.secondary;accentColor.value=defaults.accent;headingTextColor.value=defaults.heading_text;bodyTextColor.value=defaults.body_text;buttonTextColor.value=defaults.button_text;updatePreview()};
-logoFile.onchange=async()=>{const file=logoFile.files?.[0];if(!file)return;msg.textContent='Uploading logo…';try{const prep=await WLP.api('tenant-logo-upload',{method:'POST',body:JSON.stringify({file_name:file.name,mime_type:file.type||'image/png',size_bytes:file.size})});const r=await fetch(prep.signedUrl,{method:'PUT',headers:{'content-type':file.type||'application/octet-stream'},body:file});if(!r.ok)throw new Error('Logo upload failed.');logoUrl.value=prep.publicUrl;updatePreview();msg.textContent='Logo uploaded. Click Save Settings to apply it everywhere.'}catch(e){msg.textContent=e.message}};
-async function load(){try{const d=await WLP.api('tenant-settings'),t=d.tenant,b=t.branding||{};const vals={business_name:t.business_name,logo_url:b.logo_url||'',primary:b.primary||defaults.primary,secondary:b.secondary||defaults.secondary,accent:b.accent||defaults.accent,heading_text:b.heading_text||defaults.heading_text,body_text:b.body_text||defaults.body_text,button_text:b.button_text||defaults.button_text,from_name:t.from_name||'',reply_to_email:t.reply_to_email||''};for(const [k,v] of Object.entries(vals))if(settingsForm.elements[k])settingsForm.elements[k].value=v;const ints=d.integrations||[];emailStatus.textContent=ints.some(x=>x.kind==='email')?'Email connected':'Email not connected';stripeStatus.textContent=ints.some(x=>x.kind==='stripe')?'Stripe connected':'Stripe not connected';smsStatus.textContent=ints.some(x=>x.kind==='sms')?'SMS connected':'SMS not connected';updatePreview();CSBrand?.apply(t)}catch(e){location='/login.html'}}
-settingsForm.onsubmit=async e=>{e.preventDefault();msg.textContent='Saving…';try{await WLP.api('tenant-settings',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(settingsForm)))});msg.textContent='Saved. Branding is now applied across your planner and client-facing pages.';await load()}catch(err){msg.textContent=err.message}};load();
-</script><script src="/assets/ui-v019.js"></script>  
-
-
-
-  <script src="/assets/premium-experience.js" defer></script>
-  <script src="/assets/ultra-luxury.js" defer></script>
-</body></html>
-
-
+  <link rel="stylesheet" href="/assets/brand-setup.css">
+</head>
+<body class="setup-page">
+<header class="topbar" id="setupBar">
+  <div class="brand">
+    <div class="brand-mark"><img data-tenant-logo src="/assets/celebration-suite-mark.svg" alt=""></div>
+    <div><div class="brand-title" data-tenant-business-name>Celebration Suite</div><small>Settings</small></div>
+  </div>
+  <div class="top-actions"><a class="btn" href="/app.html">← Dashboard</a></div>
+</header>
+<main id="brandSetup" data-loads-brand>
+  <h1>Branding &amp; white label</h1>
+  <p class="intro">White labeling puts your business name, logo and colors on client pages and emails. Start with your name and save. You can add the rest whenever you’re ready.</p>
+  <nav class="jump" aria-label="Brand settings">
+    <a href="#branding">Name &amp; logo</a><a href="#colors">Colors</a><a href="#sender">Sender &amp; replies</a><a href="#integrations">Email, texts &amp; payments</a><a href="#domain">Portal address</a>
+  </nav>
+  <div id="loadStatus" role="status">Loading your saved settings…</div>
+  <button id="retry" type="button" hidden>Try again</button>
+  <div class="studio" id="branding">
+    <form id="settingsForm" data-logo-endpoint="tenant-logo-upload" class="sheet" method="post">
+      <fieldset disabled>
+        <div class="step"><span>1</span><h2>Introduce your business</h2></div>
+          <div class="field">
+            <label for="businessName">Business name</label>
+            <input id="businessName" name="business_name" type="text" aria-describedby="businessNameHint" required maxlength="180" autocomplete="organization" placeholder="Willow &amp; Pine Events">
+            <p id="businessNameHint">Use the name clients recognize. It appears on the portal, proposals and branded emails.</p>
+            <a class="skip" href="#brandingActions">Keep the current look and go to Save ↓</a>
+          </div>
+        <div class="logo-block">
+          <div class="logo-tile"><img id="logoPreview" src="/assets/celebration-suite-mark.svg" alt="Current logo"></div>
+          <div>
+            <label for="logoFile">Business logo <small>Optional</small></label>
+            <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" aria-describedby="fileHelp logoFeedback">
+            <p id="fileHelp">Choose a PNG, JPG, WebP, GIF or SVG up to 3 MB. A transparent PNG works well. Without a logo, clients see the Celebration Suite mark.</p>
+            <button class="link" type="button" id="removeLogo" hidden>Use the default logo</button>
+          </div>
+        </div>
+        <details class="inline" id="urlOption">
+          <summary>Already have a logo on your website?</summary>
+          <div class="field">
+            <label for="logoUrl">Direct link to your logo</label>
+            <input id="logoUrl" name="logo_url" type="text" inputmode="url" aria-describedby="logoUrlHint" maxlength="1000" placeholder="https://example.com/logo.png" autocomplete="off">
+            <p id="logoUrlHint">Instead of uploading, paste a public image link starting with https://. Test it in a private browser window. You should see only the image.</p>
+          </div>
+        </details>
+        <p id="logoFeedback" role="status"></p>
+        <section id="colors">
+          <div class="step"><span>2</span><h2>Pick your colors</h2></div>
+          <p>Keep your current colors or try a palette. Only your preview changes until you save.</p>
+          <div id="palettes" aria-label="Starter palettes" role="group"></div>
+          <details class="inline" id="customColors">
+            <summary>Customize each color</summary>
+            <p>Tap the color square or enter the six-digit code from your brand guide, like <strong>#36594C</strong>.</p>
+            <div class="fields">
+              <div class="field">
+                <label for="primaryColor">Main buttons</label>
+                <div class="color-pair">
+                  <input id="primaryColor" type="color" aria-describedby="primaryColorHint">
+                  <input name="primary" type="text" id="primaryColorHex" required aria-label="Main buttons hex code" aria-describedby="primaryColorHint" autocapitalize="characters" autocomplete="off" spellcheck="false" pattern="#?[a-fA-F0-9]{6}" maxlength="7" title="Enter six letters or numbers, like #36594C">
+                </div>
+                <p id="primaryColorHint">Choose a background for action buttons.</p>
+              </div>
+              <div class="field">
+                <label for="secondaryColor">Header background</label>
+                <div class="color-pair">
+                  <input id="secondaryColor" type="color" aria-describedby="secondaryColorHint">
+                  <input name="secondary" type="text" id="secondaryColorHex" required aria-label="Header background hex code" aria-describedby="secondaryColorHint" autocapitalize="characters" autocomplete="off" spellcheck="false" pattern="#?[a-fA-F0-9]{6}" maxlength="7" title="Enter six letters or numbers, like #36594C">
+                </div>
+                <p id="secondaryColorHint">Use a dark color behind the white lettering in emails.</p>
+              </div>
+              <div class="field">
+                <label for="accentColor">Accent</label>
+                <div class="color-pair">
+                  <input id="accentColor" type="color" aria-describedby="accentColorHint">
+                  <input name="accent" type="text" id="accentColorHex" required aria-label="Accent hex code" aria-describedby="accentColorHint" autocapitalize="characters" autocomplete="off" spellcheck="false" pattern="#?[a-fA-F0-9]{6}" maxlength="7" title="Enter six letters or numbers, like #36594C">
+                </div>
+                <p id="accentColorHint">A highlight for borders and email trim.</p>
+              </div>
+              <div class="field">
+                <label for="headingTextColor">Headings</label>
+                <div class="color-pair">
+                  <input id="headingTextColor" type="color" aria-describedby="headingTextColorHint">
+                  <input name="heading_text" type="text" id="headingTextColorHex" required aria-label="Headings hex code" aria-describedby="headingTextColorHint" autocapitalize="characters" autocomplete="off" spellcheck="false" pattern="#?[a-fA-F0-9]{6}" maxlength="7" title="Enter six letters or numbers, like #36594C">
+                </div>
+                <p id="headingTextColorHint">Use a deep shade for page titles on a light background.</p>
+              </div>
+              <div class="field">
+                <label for="bodyTextColor">Body text</label>
+                <div class="color-pair">
+                  <input id="bodyTextColor" type="color" aria-describedby="bodyTextColorHint">
+                  <input name="body_text" type="text" id="bodyTextColorHex" required aria-label="Body text hex code" aria-describedby="bodyTextColorHint" autocapitalize="characters" autocomplete="off" spellcheck="false" pattern="#?[a-fA-F0-9]{6}" maxlength="7" title="Enter six letters or numbers, like #36594C">
+                </div>
+                <p id="bodyTextColorHint">Choose an easy-to-read color for paragraphs.</p>
+              </div>
+              <div class="field">
+                <label for="buttonTextColor">Button text</label>
+                <div class="color-pair">
+                  <input id="buttonTextColor" type="color" aria-describedby="buttonTextColorHint">
+                  <input name="button_text" type="text" id="buttonTextColorHex" required aria-label="Button text hex code" aria-describedby="buttonTextColorHint" autocapitalize="characters" autocomplete="off" spellcheck="false" pattern="#?[a-fA-F0-9]{6}" maxlength="7" title="Enter six letters or numbers, like #36594C">
+                </div>
+                <p id="buttonTextColorHint">Choose lettering that stands out on your main buttons.</p>
+              </div>
+            </div>
+          </details>
+          <button id="resetBrand" class="link" type="button">Restore default colors</button>
+          <div id="contrast" hidden><p id="contrastText"></p><button id="fixText" class="link" type="button">Improve readability</button></div>
+        </section>
+        <a href="#brandPreview" class="mobile-link">Check the preview ↓</a>
+          <div class="save-row" id="brandingActions">
+            <button class="save" type="submit">Save branding</button>
+            <button type="button" class="link" data-undo>Undo changes</button>
+            <span id="msg" role="status" aria-live="polite"></span>
+          </div>
+      </fieldset>
+    </form>
+    <aside id="brandPreview" class="sheet" aria-label="Live brand preview">
+      <div class="preview-heading"><h2>Client preview</h2><span id="sampleState">Sample</span></div>
+      <div class="switcher" role="group" aria-label="Preview format">
+        <button type="button" data-sample="portal" aria-pressed="true">Portal</button>
+        <button type="button" data-sample="email" aria-pressed="false">Email</button>
+      </div>
+      <div class="paper" id="sample">
+        <div class="mast"><img id="previewLogo" src="/assets/celebration-suite-mark.svg" alt=""><strong id="previewName"></strong></div>
+        <div class="sample-body" id="portalSample">
+          <span>YOUR CELEBRATION</span>
+          <div class="sample-title">Welcome, Alex</div>
+          <p>See your plans, share ideas and keep track of the details for your big day.</p>
+          <span class="sample-action">View my event</span>
+        </div>
+        <div class="sample-body" id="emailSample" hidden>
+          <strong>Your plans are ready</strong>
+          <p>Hi Alex,</p><p>Your updated timeline is in the portal. Take a look when you have a moment.</p>
+          <div id="sampleSender"></div>
+        </div>
+      </div>
+      <p id="previewHelp">Sample only. Public pages and invitation designs can have their own layouts.</p>
+      <a class="mobile-link" href="#brandingActions">Back to save branding ↑</a>
+      <details class="inline" id="check">
+        <summary>Check your saved brand</summary>
+        <p>First, save your branding. Open the link below in a private window and check the logo, business name and sign-in button.</p>
+        <a id="loginLink" hidden target="_blank" rel="noopener">Open saved sign-in page ↗</a>
+        <button type="button" class="link" id="copyLogin" hidden>Copy sign-in link</button>
+        <span id="copyStatus" role="status"></span>
+        <p>For a full check, open an event and select <strong>Preview client portal</strong>. View only. Changes in that preview affect the real event.</p>
+      </details>
+    </aside>
+  </div>
+  <div class="sheet extras">
+    <div class="step"><span>3</span><h2>Set up your messages and links</h2></div>
+    <p>These services are optional for branding. Open only the ones you use. Save each section before leaving the page.</p>
+    <details id="sender">
+      <summary>Sender name &amp; replies <span id="senderStatus"></span></summary>
+      <form id="senderForm" method="post">
+        <fieldset disabled>
+          <p>Choose how clients recognize your email. To send it, you’ll also need an email service below.</p>
+          <div class="fields">
+          <div class="field">
+            <label for="from_name">Sender name</label>
+            <input id="from_name" name="from_name" type="text" aria-describedby="from_nameHint" maxlength="180" placeholder="Avery at Willow &amp; Pine">
+            <p id="from_nameHint">This appears in the inbox. Leave blank to use your saved business name.</p>
+          </div>
+          <div class="field">
+            <label for="reply_to_email">Reply-to email</label>
+            <input id="reply_to_email" name="reply_to_email" type="email" aria-describedby="reply_to_emailHint" maxlength="180" placeholder="hello@example.com">
+            <p id="reply_to_emailHint">Use an inbox you check. Leave blank for replies to go to the sending address. Some event messages use their own reply address.</p>
+          </div>
+          </div>
+          <div class="save-row">
+            <button class="save" type="submit">Save sender details</button>
+            <button type="button" class="link" data-undo>Undo changes</button>
+            <span id="senderMsg" role="status" aria-live="polite"></span>
+          </div>
+        </fieldset>
+      </form>
+    </details>
+    <div id="integrations">
+      <p class="keys">Some services ask for an API key. This private code lets the app use your account. Copy it from your provider’s dashboard. Never send it to support or include it in screenshots.</p>
+      <details id="email">
+        <summary>Email delivery <span id="emailStatus"></span></summary>
+        <form id="emailForm" method="post" autocomplete="off">
+          <fieldset disabled>
+            <p>Connect one service to send client messages from your own email address. Skip this if you only want to customize your portal.</p>
+            <div class="field">
+              <label for="email_provider">How will you send email?</label>
+              <select id="email_provider" name="email_provider" required aria-describedby="providerHint">
+                <option value="">Choose your service</option>
+                <option value="resend">Resend</option>
+                <option value="smtp">SMTP (mail server)</option>
+              </select>
+              <p id="providerHint">Use Resend if you have a verified domain there. Choose SMTP if your email provider gave you outgoing mail server settings.</p>
+            </div>
+            <p id="switchHelp" class="caution" hidden>Saving a different service replaces your current email connection. Your previous service stays in use until you save.</p>
+            <div id="providerFields" hidden>
+          <div class="field">
+            <label for="from_email">From email address</label>
+            <input id="from_email" name="from_email" type="email" aria-describedby="from_emailHint" required placeholder="events@example.com" maxlength="180">
+            <p id="from_emailHint">This is the address clients see next to your name. Use one your chosen service allows you to send from.</p>
+          </div>
+              <fieldset id="resendFields" hidden disabled>
+                <p>In Resend, verify the domain after the @ in your address. Then create a key with sending access for that domain. <a href="https://resend.com/docs/dashboard/api-keys/permissions" target="_blank" rel="noopener noreferrer">Resend key guide ↗</a></p>
+          <div class="field">
+            <label for="email_api_key">Resend API key</label>
+            <input id="email_api_key" name="email_api_key" type="password" aria-describedby="email_api_keyHint" autocomplete="new-password" maxlength="4096">
+            <p id="email_api_keyHint">Copy the key when you create it. Paste it here once.</p>
+          </div>
+              </fieldset>
+              <fieldset id="smtpFields" hidden disabled>
+                <p>Find “outgoing mail” or “SMTP” in your provider’s help center. Ask for the server, port and sign-in details if you can’t find them.</p>
+                <div class="fields">
+          <div class="field">
+            <label for="smtp_host">Outgoing mail server</label>
+            <input id="smtp_host" name="smtp_host" type="text" aria-describedby="smtp_hostHint" required maxlength="253" placeholder="smtp.example.com">
+            <p id="smtp_hostHint">Enter just the server name, without https://.</p>
+          </div>
+          <div class="field">
+            <label for="smtp_port">Server port</label>
+            <input id="smtp_port" name="smtp_port" type="number" aria-describedby="smtp_portHint" required min="1" max="65535" step="1" placeholder="587">
+            <p id="smtp_portHint">Use the number your provider gives you, commonly 587 or 465.</p>
+          </div>
+          <div class="field">
+            <label for="smtp_user">SMTP username</label>
+            <input id="smtp_user" name="smtp_user" type="text" aria-describedby="smtp_userHint" autocomplete="off" placeholder="events@example.com">
+            <p id="smtp_userHint">Often your full email address. Leave both sign-in fields empty only if your provider allows it or your login is already saved.</p>
+          </div>
+          <div class="field">
+            <label for="smtp_pass">SMTP password</label>
+            <input id="smtp_pass" name="smtp_pass" type="password" aria-describedby="smtp_passHint" autocomplete="new-password">
+            <p id="smtp_passHint">Use an app password if required. Changing the server? Re-enter both username and password. Changing the port or username? Re-enter the password.</p>
+          </div>
+                </div>
+              </fieldset>
+              <p id="keepEmail" class="note" hidden>Saved sign-in details stay private. Leave them blank to keep the current login.</p>
+          <div class="save-row">
+            <button class="save" type="submit">Save email service</button>
+            <button type="button" class="link" data-undo>Undo changes</button>
+            <span id="emailMsg" role="status" aria-live="polite"></span>
+          </div>
+            </div>
+<p class="test"><strong>Try it yourself.</strong> In <a href="/communications.html">Communications</a>, open Compose. Choose Custom contact as the contact source and Email as the channel. Send a short message to your own email. Check your inbox and spam folder, then check where a reply would go.</p>
+          </fieldset>
+        </form>
+      </details>
+      <details id="sms">
+        <summary>Text messages <span id="smsStatus"></span></summary>
+        <form id="smsForm" method="post" autocomplete="off">
+          <fieldset disabled>
+            <p>Use Telnyx to send texts to guests or clients who agree to receive them. Get a number with texting enabled, add it to a messaging profile and create an API key. <a href="https://developers.telnyx.com/docs/messaging/messages/send-message" target="_blank" rel="noopener noreferrer">Telnyx setup guide ↗</a></p>
+            <div class="fields">
+          <div class="field">
+            <label for="sms_from_number">Telnyx sending number</label>
+            <input id="sms_from_number" name="sms_from_number" type="tel" aria-describedby="sms_from_numberHint" required placeholder="+17025550123" autocomplete="off">
+            <p id="sms_from_numberHint">Include + and the country code. Use the number in your Telnyx account.</p>
+          </div>
+          <div class="field">
+            <label for="sms_api_key">Telnyx API key</label>
+            <input id="sms_api_key" name="sms_api_key" type="password" aria-describedby="sms_api_keyHint" autocomplete="new-password" maxlength="4096">
+            <p id="sms_api_keyHint">Copy this from the API Keys section of your Telnyx portal.</p>
+          </div>
+            </div>
+            <p id="keepSms" hidden>Leave the API key blank to keep your saved key.</p>
+          <div class="save-row">
+            <button class="save" type="submit">Save text messaging</button>
+            <button type="button" class="link" data-undo>Undo changes</button>
+            <span id="smsMsg" role="status" aria-live="polite"></span>
+          </div>
+<p class="test"><strong>Try it yourself.</strong> In <a href="/communications.html">Communications</a>, open Compose. Choose Custom contact as the contact source and SMS as the channel. Enter your own mobile number and send a short test. Check that it arrives from your Telnyx number. Your provider may charge for texts.</p>
+          </fieldset>
+        </form>
+      </details>
+      <details id="stripe">
+        <summary>Invoice payments <span id="stripeStatus"></span></summary>
+        <form id="stripeForm" method="post" autocomplete="off">
+          <fieldset disabled>
+            <p>Use Stripe to accept payments on client invoices. Skip this if you collect payment elsewhere. Your Celebration Suite subscription is managed in <a href="/billing.html">Billing</a>.</p>
+            <p>In your Stripe dashboard, open API keys. For a new setup, try a test key first. Use a live key when you’re ready to accept money. <a href="https://docs.stripe.com/keys" target="_blank" rel="noopener noreferrer">Find your Stripe keys ↗</a></p>
+          <div class="field">
+            <label for="stripe_secret_key">Stripe secret key</label>
+            <input id="stripe_secret_key" name="stripe_secret_key" type="password" aria-describedby="stripe_secret_keyHint" autocomplete="new-password" required maxlength="4096">
+            <p id="stripe_secret_keyHint">Choose the secret key beginning with sk_test_ or sk_live_. A publishable key beginning with pk_ won’t work.</p>
+          </div>
+            <p id="stripeWarning" class="caution" hidden></p>
+          <div class="save-row">
+            <button class="save" type="submit">Save Stripe key</button>
+            <button type="button" class="link" data-undo>Undo changes</button>
+            <span id="stripeMsg" role="status" aria-live="polite"></span>
+          </div>
+            <p class="test"><strong>Check the connection.</strong> Open <a href="/integration-health.html">Account Health</a> and choose <strong>Test connections</strong>. Review Stripe’s result before sharing an invoice.</p>
+          </fieldset>
+        </form>
+      </details>
+    </div>
+    <details id="domain">
+      <summary>Custom portal address <span>Optional</span></summary>
+      <p>Want clients to sign in at an address like <strong>portal.example.com</strong>? You’ll need access to the company that manages your website’s domain. Save any edits above before opening the guide.</p>
+      <a class="action-link" href="/custom-domains.html">Set up a custom address →</a>
+      <p>You can keep your current sign-in link. A custom address won’t automatically change links you already shared.</p>
+    </details>
+  </div>
+  <details class="sheet more">
+    <summary>More settings &amp; help</summary>
+    <div class="fields">
+      <div><h3>Get set up</h3>
+        <a href="/onboarding.html">Review your setup checklist</a>
+        <a href="/getting-started.html">Learn the basics</a>
+        <a href="/knowledge-base.html">Find step-by-step guides</a>
+        <a href="/support.html">Ask for help</a>
+      </div>
+      <div><h3>Connected tools</h3>
+        <a href="/integration-health.html">Check connections and errors</a>
+        <a href="/calendar.html">Manage calendar sync</a>
+        <a href="/accounting.html">Set up accounting</a>
+        <a href="/commerce.html">Manage ticket sales</a>
+        <a href="/automations.html">Automate follow-ups</a>
+      </div>
+      <div><h3>Your account</h3>
+        <a href="/billing.html">Manage your subscription</a>
+        <a href="/security.html">Review sign-in security</a>
+        <a href="/notifications.html">Choose notifications</a>
+        <a href="/backup.html">Back up your data</a>
+      </div>
+    </div>
+  </details>
+</main>
+<script src="/assets/app.js"></script>
+<script src="/assets/tenant-branding.js"></script>
+<script src="/assets/runtime-compat.js"></script>
+<script src="/assets/brand-setup.js"></script>
+<script src="/assets/ui-v019.js"></script>
+<script src="/assets/premium-experience.js" defer></script>
+<script src="/assets/ultra-luxury.js" defer></script>
+</body>
+</html>
