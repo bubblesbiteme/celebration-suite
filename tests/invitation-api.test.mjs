@@ -183,3 +183,14 @@ test('email stationery reflects the saved theme and links to the illustrated inv
   assert.match(make('birthday-deco'),/Blow out the candles/);
   assert.doesNotMatch(make('birthday-deco'),/undefined|<svg/);
 });
+
+test('hiding guest photos also keeps the gallery token and images out of the client response',async t=>{
+  const {event,call,writes}=fixture(t);
+  const shown=await call(client,'bookingId=event');
+  assert.equal(shown.portal.guest_photo_gallery.id,'gallery');
+  event.workspace_data={client_access:{visible_sections:{'guest-photos':false}}};
+  const hidden=await call(client,'bookingId=event');
+  assert.equal(hidden.portal.guest_photo_gallery,null);
+  assert.deepEqual(hidden.portal.guest_photos,[]);
+  assert.equal(writes.length,0);
+});

@@ -8,6 +8,7 @@ async function mockAccount(page,{plan='single_event',existing=false,active=true}
   if(path==='bootstrap')return route.fulfill({json:{tenant:{business_name:'Test'},user:{role:'owner'},license_active:active,license:{plan_type:plan,event_id:assigned,event_date:event.event_date,expires_at:'2028-01-01'},events,can_create_event:true}});
   if(path==='events'&&route.request().method()==='POST'){posts.push(route.request().postDataJSON());events=[event];assigned=event.id;return route.fulfill({json:{event}})}
   if(path==='event-workspace')return route.fulfill({json:{tenant:{business_name:'Test'},experience:plan==='single_event'?'single_event':'professional',booking:{id:event.id,package_name:event.title,event_date:event.event_date,venue:'Venue',status:'active',portal_data:{budget:{overall_budget:5000}}},tasks:[],budgetItems:[],guests:[]}});
+  if(path==='guest-photo-gallery')return route.fulfill({json:{gallery:{enabled:false},public_url:'https://app.invalid/guest-photo-upload.html?token=test-code'}});
   if(path==='onboarding')return route.fulfill({json:{onboarding:{business_complete:false}}});
   return route.fulfill({json:{}});
  });
@@ -25,12 +26,23 @@ for(const width of [320,390,768,1440]){
   await page.locator('#singleEventForm input[name=title]').fill(event.title);
   await page.locator('#singleEventForm button').click();
   await expect(page).toHaveURL(/event-workspace\.html\?id=test-single-event$/);
+  const shortcuts=page.locator('.event-shortcuts');
+  for(const [text,suffix] of [['Invites','#invitations'],['Guest photo QR','#qr'],['AI Assistant','&tab=ai']]){
+    const link=shortcuts.getByRole('link',{name:text,exact:true});
+    await expect(link).toBeVisible();
+    const target=await link.getAttribute('href');
+    expect(target).toContain(event.id);
+    expect(target.endsWith(suffix)).toBeTruthy();
+  }
+  await expect(page.locator('[data-event-qr] canvas')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Turn on uploads'})).toBeVisible();
+  const toggle=page.locator('#tabs .host-sections');
+  if(await toggle.isVisible())await toggle.click();
   await expect(page.locator('#tabs [data-tab=planning]')).toBeVisible();
   await expect(page.locator('.cs-luxury-mode-wrap')).toBeHidden();
   await expect(page.locator('#tabs [data-tab=team],#tabs [data-tab=change-orders]')).toHaveCount(0);
-  await page.locator('#tabs .workspace-more summary').click();
   for(const key of ['ai','guest-photos','registration','vendors','floorplan','eventbook','settings','notes','reminders','messages','inventory','approvals','questionnaires','documents'])await expect(page.locator('#tabs [data-tab="'+key+'"]')).toBeVisible();
-  const menu=await page.locator('#tabs .workspace-menu').evaluate(el=>({left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right,width:innerWidth}));
+  const menu=await page.locator('#tabs #hostTools').evaluate(el=>({left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right,width:innerWidth}));
   expect(menu.left).toBeGreaterThanOrEqual(-1);expect(menu.right).toBeLessThanOrEqual(menu.width+1);
   await page.locator('#tabs [data-tab=financials]').click();
   await expect(page.getByRole('heading',{name:'My budget'})).toBeVisible();

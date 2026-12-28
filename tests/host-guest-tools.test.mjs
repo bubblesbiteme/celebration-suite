@@ -34,7 +34,7 @@ test('Host links resolve only eligible events. Professional accounts retain thei
   assert.equal(resolve(legacy,'one'),event);
 });
 
-function fixture(t) {
+function fixture(t,{race=false}={}) {
   const env=process.env;
   t.after(()=>{process.env=env});
   process.env={SESSION_SECRET:'guest-test-only',SUPABASE_SECRET_KEY:'fixture-only'};
@@ -47,22 +47,60 @@ function fixture(t) {
     tenant_event_photo_galleries:[{id:'gallery',event_id:'one',public_token:'public-code',enabled:false}],
     tenant_event_guest_photos:[{id:'photo',event_id:'one',status:'approved',storage_path:'fixture.png'}]
   };
-  const writes=[];
-  t.mock.method(globalThis,'fetch',async (url,{method,body})=>{
+  const writes=[],reads=[];
+  t.mock.method(globalThis,'fetch',async (url,{method,body,headers})=>{
     const {pathname,hostname,searchParams}=new URL(url);
     assert.ok(hostname.endsWith('.invalid'));
     if(pathname.startsWith('/storage/'))return Response.json({signedURL:'/object/sign/fixture.png'});
     const table=pathname.split('/').at(-1);
-    if(method==='GET')return Response.json(tables[table]||[]);
-    writes.push({table,method,searchParams});
+    if(method==='GET'){
+      reads.push(table);
+      return Response.json(tables[table]||[]);
+    }
+    writes.push({table,method,searchParams,prefer:headers.prefer});
+    if(table==='tenant_event_photo_galleries'&&method==='POST'){
+      tables[table]=[race
+        ?{id:'gallery',event_id:'one',title:'Saved title',enabled:true,public_token:'winner'}
+        :{id:'gallery',enabled:false,public_token:'new-code',...JSON.parse(body)}];
+      return Response.json(race?[]:tables[table]);
+    }
     if(table==='tenant_event_photo_galleries')Object.assign(tables[table][0],JSON.parse(body));
     return Response.json(tables[table]||[]);
   });
   const call=(handler,query='',body,cookie=owner)=>handler(new Request('https://app.invalid/?'+query,{
     method:query.startsWith('action=send-')?'POST':body?'PATCH':'GET',headers:{cookie,'content-type':'application/json'},body:JSON.stringify(body)
   }));
-  return {client,call,tables,writes};
+  return {client,call,tables,writes,reads};
 }
+
+test('A first visit shows the event QR without enabling uploads or loading guest photos',async t=>{
+  const {call,tables,writes,reads}=fixture(t);
+  tables.tenant_event_photo_galleries=[];
+  process.env.SITE_URL='https://app.invalid/';
+  assert.equal((await call(gallery,'event_id=two&qr_only=1')).status,403);
+  assert.equal(writes.length,0);
+  const qr=await (await call(gallery,'event_id=one&qr_only=1')).json();
+  assert.equal(qr.gallery.enabled,false);
+  assert.equal(qr.public_url,'https://app.invalid/guest-photo-upload.html?token=new-code');
+  assert.equal('photos' in qr,false);
+  assert.ok(!reads.includes('tenant_event_guest_photos'));
+  const full=await (await call(gallery,'event_id=one')).json();
+  assert.equal(full.public_url,qr.public_url);
+  assert.equal(full.photos.length,1);
+  assert.equal(writes.length,1);
+});
+
+test('Concurrent first visits reuse the saved QR, title and upload settings',async t=>{
+  const {call,tables,writes}=fixture(t,{race:true});
+  tables.tenant_event_photo_galleries=[];
+  const qr=await (await call(gallery,'event_id=one&qr_only=1')).json();
+  assert.equal(qr.gallery.title,'Saved title');
+  assert.equal(qr.gallery.enabled,true);
+  assert.ok(qr.public_url.endsWith('?token=winner'));
+  assert.equal(writes.length,1);
+  assert.equal(writes[0].searchParams.get('on_conflict'),'tenant_id,event_id');
+  assert.ok(writes[0].prefer.includes('resolution=ignore-duplicates'));
+});
 
 test('Owner can enable a persistent guest upload QR and open their photo without a client session',async t=>{
   const {call,writes}=fixture(t);

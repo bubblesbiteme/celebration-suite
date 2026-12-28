@@ -71,11 +71,42 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:"DM Sans",san
 <script src="/assets/single-event.js"></script>
 <script src="/assets/host-guest-tools.js"></script>
 <script src="/assets/guest-qr.js"></script>
+<style>
+/* Let hosts see the code before the album overview or secondary controls. */
+html[data-cs-single-event=true] .host-tool #photoHeading {font-size:clamp(1.6rem,4vw,2.1rem);margin:0}
+html[data-cs-single-event=true] .host-tool .detail-header {align-items:center;gap:8px;padding:14px 24px}
+html[data-cs-single-event=true] .host-tool .detail-header>div:first-child {min-width:0}
+html[data-cs-single-event=true] .host-tool #photoQrCard {
+  display:grid;grid-template-columns:minmax(210px,300px) minmax(0,1fr);gap:clamp(18px,4vw,42px);
+  align-items:center;text-align:left;max-width:760px;padding:0!important;box-shadow:none!important;
+  border:0!important;border-radius:0!important
+}
+html[data-cs-single-event=true] .host-tool #photoQrCanvas {width:100%;margin:0 auto;outline:1px solid var(--host-line);border-radius:10px}
+html[data-cs-single-event=true] .host-tool #photoQrCard h3 {font:500 1.55rem/1.15 Georgia,serif;color:var(--host-ink)}
+html[data-cs-single-event=true] .host-tool .qr-actions {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+html[data-cs-single-event=true] .host-tool .qr-actions button {flex:1 1 auto;margin:0!important}
+html[data-cs-single-event=true] .host-tool #qrMessage {font-weight:600;color:var(--host-sage)}
+html[data-cs-single-event=true] .host-tool .share-actions {justify-content:flex-start;margin:6px -3px 0}
+html[data-cs-single-event=true] .host-tool #enableQr {width:100%}
+html[data-cs-single-event=true] .host-tool #publicUrl {font-size:.9rem;min-width:0}
+@media(max-width:700px){
+  html[data-cs-single-event=true] .host-tool #photoQrCard {display:flex;flex-direction:column;text-align:center;gap:12px}
+  html[data-cs-single-event=true] .host-tool .qr-info {width:100%}
+  html[data-cs-single-event=true] .host-tool #photoQrCanvas {width:min(240px,100%)}
+  html[data-cs-single-event=true] .host-tool #photoQrCard h3 {font-size:1.22rem}
+  html[data-cs-single-event=true] .host-tool .share-actions {justify-content:center}
+  html[data-cs-single-event=true] .host-tool .detail-header {flex-direction:column}
+  html[data-cs-single-event=true] .host-tool #qrMessage {margin:6px auto;line-height:1.35}
+  html[data-cs-single-event=true] .host-tool #qrHint {margin:8px auto}
+  html[data-cs-single-event=true] .host-tool .qr-actions {margin:8px 0}
+  html[data-cs-single-event=true] .host-tool[data-gallery-view=qr] #refreshBtn {display:none!important}
+}
+</style>
 </head><body class="host-tool"><header class="topbar"><div class="brand"><div class="brand-title" id="biz">Guest Photo Gallery</div><small>QR uploads, moderation and client keepsakes</small></div><div class="top-actions"><a class="btn" href="/app.html">← Dashboard</a><a class="btn guestLink" href="/guests.html">Guest Management</a><button class="btn primary" id="refreshBtn">Refresh</button></div></header><main class="page">
   <div class="page-head">
     <div>
       <div class="eyebrow">Guest Photo Management</div>
-      <h1>Client Photo Albums</h1>
+      <h1 id="photoHeading">Client Photo Albums</h1>
       <p class="muted">A clean overview of every event gallery. Open a client to manage settings, pull the same QR code they see, or review submitted photos.</p>
     </div>
     <select id="eventSel"></select>
@@ -95,7 +126,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:"DM Sans",san
         <h2 id="selectedAlbumTitle">Select a client album</h2>
         <p id="selectedAlbumMeta">Choose an event above to manage its gallery.</p>
       </div>
-      <div class="detail-tabs">
+      <div class="detail-tabs" role="group" aria-label="Photo tools">
         <button type="button" class="active" data-detail-tab="photos">Photos</button>
         <button type="button" data-detail-tab="qr">QR Code</button>
         <button type="button" data-detail-tab="settings">Settings</button>
@@ -114,18 +145,25 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:"DM Sans",san
     </div>
 
     <div class="detail-panel" data-detail-panel="qr">
-      <div class="qr-card">
-        <h3>Client-specific event QR</h3>
-        <p class="muted">This is the exact same QR code and upload link available inside the client portal.</p>
-        <p class="muted" id="qrIdentity"></p>
-        <p id="qrMessage" role="status"></p>
-        <button type="button" class="btn primary" id="enableQr" hidden>Enable guest uploads</button>
+      <div class="qr-card" id="photoQrCard">
         <div id="photoQrCanvas" class="qr-host"></div>
-        <input id="publicUrl" aria-label="Guest upload link" readonly>
-        <div class="actions">
-          <button class="btn" id="copyUrl">Copy link</button>
-          <button class="btn" id="downloadQr">Download QR</button>
-          <button class="btn" id="printQr">Print QR sign</button><a class="btn" id="openPublic" target="_blank" rel="noopener">Preview upload page</a>
+        <div class="qr-info">
+          <h3>Client-specific event QR</h3>
+          <p class="muted" id="qrIdentity"></p>
+          <p id="qrMessage" role="status">Loading your photo code…</p>
+          <button type="button" class="btn primary" id="enableQr" hidden>Turn on guest uploads</button>
+          <div class="actions qr-actions">
+            <button class="btn primary" id="downloadQr" disabled>Download QR (PNG)</button>
+            <button class="btn" id="printQr" disabled>Print QR sign</button>
+          </div>
+          <p class="muted" id="qrHint">This code and upload link match the ones in the client portal.</p>
+          <div id="shareUpload" hidden>
+            <input id="publicUrl" aria-label="Guest upload link" readonly>
+            <div class="actions share-actions">
+              <button class="btn" id="copyUrl">Copy link</button>
+              <a class="btn" id="openPublic" target="_blank" rel="noopener">Preview upload page</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -154,7 +192,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:"DM Sans",san
 </main><script src="/assets/app.js"></script><script src="/assets/tenant-branding.js"></script><script>
 let events=[],data=null,overview={albums:[]};const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qr=document.getElementById('photoQrCanvas');
-let single=false;
+let single=false,view='photos',loading=false;
 async function load(){
   const b=await WLP.api('bootstrap');
   const requested=new URLSearchParams(location.search).get('event_id');
@@ -167,15 +205,16 @@ async function load(){
   if(single){
     document.title='Guest photos';
     const text=(selector,value)=>document.querySelector(selector).textContent=value;
-    text('.page-head .eyebrow','Your celebration');
-    text('.page-head h1','Guest photos');
-    text('.page-head p','Share a QR code with guests and collect photos from your event.');
+    text('#photoHeading','Guest photos');
+    selectedAlbumTitle.parentElement.prepend(document.getElementById('photoHeading'));
+    selectedAlbumTitle.hidden=selectedAlbumMeta.hidden=true;
+    document.querySelector('.page-head').hidden=true;
+    document.querySelector('.detail-tabs').prepend(document.querySelector('[data-detail-tab="qr"]'));
     text('.photo-toolbar p','Review, download or hide photos from your gallery.');
     text('.settings-top p','Choose how guests share photos with you.');
     text('.detail-panel .qr-card h3','Your guest photo QR code');
-    text('.detail-panel .qr-card p','Place this sign at your event. Guests can scan it to upload photos from their phones.');
-    text('.detail-tabs [data-detail-tab="qr"]','Photo QR');
-    text('.guestLink','Guests & invitations');
+    text('.detail-tabs [data-detail-tab="qr"]','QR code');
+    text('.guestLink','Invites & RSVPs');
     document.querySelectorAll('.row-toggle').forEach((el,i)=>{
       const labels=['Allow guest uploads','Allow captions','Review photos before adding them to the shared album','Allow downloads in your shared album','Allow printing in your shared album'];
       el.lastChild.textContent=labels[i];
@@ -187,12 +226,19 @@ async function load(){
     document.querySelector('[data-detail-tab="'+tab+'"]').click();
   }
   await refresh();
+  if (!single && section==='qr' && requested && eventSel.value===requested) {
+    const card=document.getElementById('photoQrCard');
+    card.style.scrollMarginTop=(document.querySelector('.topbar').offsetHeight+12)+'px';
+    card.scrollIntoView({block:'start',behavior:'instant'});
+  }
 }
 function renderAlbums(){const rows=overview.albums||[];albumGrid.innerHTML=rows.length?rows.map(a=>{const e=a.event||{},g=a.gallery,c=a.counts||{},active=String(e.id)===String(eventSel.value);return `<article class="album-card ${active?'active':''}"><div class="album-title"><h3>${esc(e.client_name||e.title||'Client Event')}</h3><small>${esc(e.title||'Event')} · ${esc(e.event_date||'Date TBD')}</small></div><div class="album-status"><span class="status-chip ${g?'on':''}">${g?'Album ready':'No album yet'}</span><span class="status-chip ${g?.enabled?'on':''}">${g?.enabled?'Uploads on':'Uploads off'}</span>${Number(c.pending||0)>0?`<span class="status-chip pending">${Number(c.pending)} waiting</span>`:''}</div><div class="album-counts"><div class="album-count"><b>${Number(c.total||0)}</b><small>Total</small></div><div class="album-count"><b>${Number(c.pending||0)}</b><small>Pending</small></div><div class="album-count"><b>${Number(c.approved||0)}</b><small>Approved</small></div></div><div class="album-actions"><button class="primary" data-open-album="${e.id}">Manage</button>${g&&a.public_url?`<button data-copy-album="${e.id}">Copy QR</button>`:''}</div></article>`}).join(''):'<div class="empty">No events found.</div>';albumGrid.querySelectorAll('[data-open-album]').forEach(b=>b.onclick=()=>{eventSel.value=b.dataset.openAlbum;refresh();document.getElementById('detailShell')?.scrollIntoView({behavior:'smooth',block:'start'})});albumGrid.querySelectorAll('[data-copy-album]').forEach(b=>b.onclick=async()=>{const a=(overview.albums||[]).find(x=>String(x.event?.id)===String(b.dataset.copyAlbum));if(!a?.public_url)return;await navigator.clipboard.writeText(a.public_url)});}
 async function refresh(){
   const id=eventSel.value;
   if(!id)return;
-  const details=await WLP.api('guest-photo-gallery?event_id='+encodeURIComponent(id));
+  const compact=single&&view!=='photos';
+  const details=await WLP.api('guest-photo-gallery?event_id='+encodeURIComponent(id)+(compact?'&qr_only=1':''));
+  if(compact&&view==='photos')return refresh();
   if(!single){
     const summary=await WLP.api('guest-photo-gallery');
     if(eventSel.value!==id)return;
@@ -209,8 +255,13 @@ function drawQr(g){
   qr.textContent='';
   publicUrl.value=link||'';
   const usable=Boolean(g.enabled&&link);
-  document.getElementById('enableQr').hidden=!!g.enabled;
-  document.getElementById('qrMessage').textContent=!g.enabled?'Uploads are off. Enable them before sharing the code.':link?'Guest uploads are open.':'Upload link unavailable. Refresh to try again.';
+  document.getElementById('enableQr').hidden=!!g.enabled||!link;
+  document.getElementById('shareUpload').hidden=!usable;
+  document.getElementById('qrMessage').textContent=!link?'Upload link unavailable. Reload this page to try again.':
+    g.enabled?'Uploads are on. Guests can scan this code to share photos.':
+    single?'Uploads are off. You can print now. Turn on uploads before guests scan.':
+      'Uploads are off. Turn on uploads to download, print or share this code.';
+  if(single)document.getElementById('qrHint').textContent='Display this sign at your event. The same code works whenever uploads are on.';
   copyUrl.disabled=!usable;
   downloadQr.disabled=printQr.disabled=true;
   if(usable)openPublic.href=link;
@@ -221,10 +272,13 @@ function drawQr(g){
     code.setAttribute('role','img');
     code.setAttribute('aria-label','Scan to upload photos');
     qr.append(code);
-    downloadQr.disabled=printQr.disabled=!usable;
-  }catch(err){qr.textContent='Could not draw the code. You can still copy the upload link.'}
+    downloadQr.disabled=printQr.disabled=!single&&!usable;
+  }catch(err){qr.textContent='Could not draw the code. Reload this page to try again.'}
 }
-function render(){const g=data.gallery,p=data.photos||[],ev=events.find(x=>x.id===eventSel.value)||{};selectedAlbumTitle.textContent=single?'Your album':ev.client_name||ev.title||'Client Event';selectedAlbumMeta.textContent=[ev.title||'Event',ev.event_date||'Date TBD'].filter(Boolean).join(' · ');enabled.checked=!!g.enabled;galleryTitle.value=g.title||'';welcome.value=g.welcome_message||'';captions.checked=g.allow_guest_captions!==false;moderation.checked=g.moderation_required!==false;downloads.checked=g.client_can_download!==false;printing.checked=g.client_can_print!==false;retention.textContent='Minimum retention through '+new Date(g.retention_until).toLocaleDateString();qrIdentity.textContent=single?'':`${ev.client_name||'Client'} · ${ev.title||'Event'}${ev.event_date?' · '+ev.event_date:''}`;drawQr(g);stats.innerHTML=[['Total',p.length],['Pending',p.filter(x=>x.status==='pending').length],['Approved',p.filter(x=>x.status==='approved').length],['Hidden',p.filter(x=>x.status==='hidden').length]].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');drawPhotos()}
+function render(){const g=data.gallery,ev=events.find(x=>x.id===eventSel.value)||{};selectedAlbumTitle.textContent=single?'Your album':ev.client_name||ev.title||'Client Event';selectedAlbumMeta.textContent=[ev.title||'Event',ev.event_date||'Date TBD'].filter(Boolean).join(' · ');enabled.checked=!!g.enabled;galleryTitle.value=g.title||'';welcome.value=g.welcome_message||'';captions.checked=g.allow_guest_captions!==false;moderation.checked=g.moderation_required!==false;downloads.checked=g.client_can_download!==false;printing.checked=g.client_can_print!==false;retention.textContent='Minimum retention through '+new Date(g.retention_until).toLocaleDateString();qrIdentity.textContent=single?'':`${ev.client_name||'Client'} · ${ev.title||'Event'}${ev.event_date?' · '+ev.event_date:''}`;drawQr(g);renderPhotos()}
+function renderPhotos(){
+  const p=data.photos||[];
+  stats.innerHTML=[['Total',p.length],['Pending',p.filter(x=>x.status==='pending').length],['Approved',p.filter(x=>x.status==='approved').length],['Hidden',p.filter(x=>x.status==='hidden').length]].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');drawPhotos()}
 function drawPhotos(){const f=statusFilter.value,rows=(data.photos||[]).filter(x=>!f||x.status===f);gallery.innerHTML=rows.length?rows.map(p=>`<article class="photo-card"><a target="_blank" href="/.netlify/functions/guest-photo-open?id=${encodeURIComponent(p.id)}"><img src="/.netlify/functions/guest-photo-open?id=${encodeURIComponent(p.id)}" alt="Guest photo"></a><div class="photo-body"><b>${esc(p.uploader_name||'Guest')}</b><p>${esc(p.caption||'')}</p><small class="muted">${new Date(p.created_at).toLocaleString()} · ${esc(p.status)}</small><div class="actions" style="margin-top:8px"><a class="btn" target="_blank" href="/.netlify/functions/guest-photo-open?id=${encodeURIComponent(p.id)}">View</a><a class="btn" href="/.netlify/functions/guest-photo-open?id=${encodeURIComponent(p.id)}&download=1">Download</a>${p.status!=='approved'?`<button class="btn" data-status="approved" data-id="${p.id}">Approve</button>`:''}${p.status!=='hidden'?`<button class="btn" data-status="hidden" data-id="${p.id}">Hide</button>`:''}</div></div></article>`).join(''):'<div class="empty">No photos match this filter.</div>';gallery.querySelectorAll('[data-status]').forEach(b=>b.onclick=async()=>{await WLP.api('guest-photo-gallery?event_id='+encodeURIComponent(eventSel.value),{method:'PATCH',body:JSON.stringify({action:'photo-status',id:b.dataset.id,status:b.dataset.status})});await refresh()})}
 async function savePhotoSettings(button,patch){
   button.disabled=true;
@@ -264,5 +318,26 @@ printQr.onclick=()=>{
   image.onload=()=>sheet.print();
   image.src=canvas.toDataURL('image/png');
 };
-document.querySelectorAll('[data-detail-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-detail-tab]').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('[data-detail-panel]').forEach(x=>x.classList.toggle('active',x.dataset.detailPanel===btn.dataset.detailTab));});load().catch(HostGuestTools.error);
+document.querySelectorAll('[data-detail-tab]').forEach(btn=>btn.onclick=async()=>{
+  view=btn.dataset.detailTab;
+  document.body.dataset.galleryView=view;
+  if(single)history.replaceState(null,'','#'+view);
+  document.querySelectorAll('[data-detail-tab]').forEach(x=>{
+    x.classList.toggle('active',x===btn);
+    x.setAttribute('aria-pressed',String(x===btn));
+  });
+  document.querySelectorAll('[data-detail-panel]').forEach(x=>x.classList.toggle('active',x.dataset.detailPanel===view));
+  if(single&&view==='photos'&&data&&!Array.isArray(data.photos)&&!loading){
+    gallery.textContent='Loading guest photos…';
+    loading=true;
+    try{
+      // Opening the photos tab should leave edits in Settings intact.
+      const details=await WLP.api('guest-photo-gallery?event_id='+encodeURIComponent(eventSel.value));
+      data.photos=details.photos||[];
+      renderPhotos();
+    }catch{gallery.textContent='Could not load photos. Choose Refresh to retry.'}
+    finally{loading=false}
+  }
+});
+load().catch(HostGuestTools.error);
 </script><script src="/assets/ultra-luxury.js"></script></body></html>

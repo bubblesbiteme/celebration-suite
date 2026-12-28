@@ -38,7 +38,7 @@ function fixture(t) {
       assert.equal(table, 'tenant_integrations');
       reads.push(params);
       const kind = params.get('kind');
-      const rows = [...integrations.values()].filter(row => !kind || kind === 'eq.' + row.kind);
+      const rows = [...integrations.values()].filter(row => kind === 'not.like.ai-private-*' ? !row.kind.startsWith('ai-private-') : !kind || kind === 'eq.' + row.kind);
       // Even an overly broad response must never reach the browser.
       return Response.json(rows);
     }
@@ -153,6 +153,8 @@ test('the regular planner GET and opt-in details never return credentials', asyn
   seed('quickbooks', 'intuit', {access_token:'private-token'});
   assert.deepEqual((await call()).integrations, [...integrations.values()].map(({kind,provider,status}) => ({kind,provider,status})));
   assert.equal(reads[0].get('select'), 'kind,provider,status');
+  seed('ai-private-secret-id', 'gemini', {apiKey:'private-test-secret'});
+  assert.equal(reads[0].get('kind'), 'not.like.ai-private-*');
   const details = await call(undefined, {details:true});
   assert.deepEqual(details.integrations, [
     {kind:'email', provider:'smtp', status:'configured', from_email:'mail@example.com', smtp_host:'out.example.com', smtp_port:'465'},

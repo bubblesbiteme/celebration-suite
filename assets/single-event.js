@@ -36,7 +36,7 @@
   ];
   function navigation(allowed,current,label,id) {
     const links=hostLinks(id);
-    const names={guests:'Guests & messages',invitations:'Invitations & RSVPs','guest-photos':'Photo QR & gallery'};
+    const names={guests:'Guests & messages',invitations:'Invites & RSVPs','guest-photos':'Guest photo QR'};
     const item=k=>{
       const text=names[k]||label(k);
       if(k==='invitations')return `<a class="host-link" href="${links.invitations}">${text}</a>`;
@@ -66,14 +66,32 @@
       <p>${esc(formatted)}${booking.venue?' &nbsp;·&nbsp; '+esc(booking.venue):''}</p></div>
       ${overview?countdown(date):''}`;
   }
+  function shortcuts(id,current='overview',showCode=false) {
+    const links=hostLinks(id);
+    return `<div class="event-essentials">
+      <nav class="event-shortcuts" aria-label="Event shortcuts">
+        <a href="${links.invitations}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2ZM2 6l10 8L22 6"/></svg>Invites</a>
+        <a href="${links.photos}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4m-7 0v4h3m4-7v1m0 5v1"/></svg>Guest photo QR</a>
+        <a href="${eventUrl(id)}&amp;tab=ai" ${current==='ai'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4Q10 13 2 14Q10 15 10 23Q11 15 19 14Q11 13 10 4ZM18 1V9M14 5H22"/></svg>AI Assistant</a>
+      </nav>
+      ${showCode?`<div class="event-photo" data-event-qr>
+        <div data-qr-image></div>
+        <div><h2>Guest photo QR</h2>
+          <p role="status" data-qr-status>Loading your photo code…</p>
+          <div data-qr-actions></div>
+          <a href="${links.photos}">Open gallery &amp; print sign →</a>
+        </div>
+      </div>`:''}
+    </div>`;
+  }
   function overview(data,id,progress,esc,fmt) {
     const links=hostLinks(id),tasks=data.tasks||[],guests=data.guests||[];
     const open=tasks.filter(t=>t.status!=='completed');
     const next=open.slice().sort((a,b)=>(a.due_date||'9999').localeCompare(b.due_date||'9999'))[0];
     const attending=guests.filter(g=>(g.response||g.rsvp_status)==='attending').reduce((n,g)=>n+Math.max(1,Number(g.attending_count)||Number(g.party_size)||1),0);
     const choices=[
-      [links.invitations,'Invitations & RSVPs','Choose a design, invite guests and track replies.','M3 5H21V19H3ZM3 6L12 13L21 6'],
-      [links.photos,'Guest photo QR','Create a QR code for uploads and view your gallery.','M2 6H7L9 3H15L17 6H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13'],
+
+
       ['design','Inspiration board','Collect ideas and arrange your favorite looks.','M3 3H12V12H3ZM15 3H21V8H15ZM15 11H21V21H15ZM3 15H12V21H3Z'],
       ['floorplan','Floor plan','Arrange tables and assign seats.','M3 3H21V21H3ZM3 13H9M13 13H21M13 13V8M13 17V21']
     ];
@@ -85,7 +103,7 @@
     };
     const stats=[['planning',progress+'%','Planning progress'],['planning',open.length,'Open tasks'],
       ['guests',guests.length,'Guest list entries'],['guests',attending,'Attending']];
-    return `<div class="host-stats">${stats.map(([go,value,label])=>`<button data-go="${go}"><strong>${value}</strong>${label}</button>`).join('')}</div>
+    return `${shortcuts(id,'overview',true)}<div class="host-stats">${stats.map(([go,value,label])=>`<button data-go="${go}"><strong>${value}</strong>${label}</button>`).join('')}</div>
       <section class="host-overview"><h2>Plan your celebration</h2>
         <div class="host-choices">${choices.map(c=>action(...c)).join('')}</div>
         <div class="host-next"><div><span class="host-kicker">${next?'Next on your checklist':'Your checklist'}</span>
@@ -94,5 +112,5 @@
           <button type="button" data-go="planning">${tasks.length?'View checklist':'Add a task'}</button></div>
       </section>`;
   }
-  root.CSSingleEvent={destination,eventUrl,apply,hostLinks,navigation,countdown,hero,overview};
+  root.CSSingleEvent={destination,eventUrl,apply,hostLinks,navigation,countdown,hero,shortcuts,overview};
 })(typeof window==='undefined'?globalThis:window);

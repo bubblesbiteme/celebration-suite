@@ -46,6 +46,9 @@ test('the host overview and sections link directly to the signed-in event’s in
    assert.ok(part.includes('href="/guest-photos.html?event_id=event-1#qr"'));
    assert.doesNotMatch(part,/private|portal\.html|token=|[Pp]review as|[Cc]ontract|change-orders/);
  }
+ const quick=home.match(/<nav class="event-shortcuts"[^]*?<\/nav>/)?.[0]||'';
+ assert.ok(quick.includes('event-1#invitations')&&quick.includes('event-1#qr')&&quick.includes('event-1&amp;tab=ai'));
+ assert.ok(home.indexOf('data-event-qr')>0 && home.indexOf('data-event-qr')<home.indexOf('host-stats'));
  assert.match(home,/<strong>5<\/strong>Attending/);
  assert.match(home,/<h3>Send invitations<\/h3>/);
  assert.equal(hostLinks('a/b &?').photos,'/guest-photos.html?event_id=a%2Fb%20%26%3F#qr');

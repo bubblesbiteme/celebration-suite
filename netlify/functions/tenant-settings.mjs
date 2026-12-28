@@ -190,8 +190,8 @@ export default async request => {
     if (request.method === 'GET') {
       const details = new URL(request.url).searchParams.get('details') === '1';
       const fields = details ? 'kind,provider,status,config_encrypted' : 'kind,provider,status';
-      const rows = await supabase(`tenant_integrations?tenant_id=eq.${id}&select=${fields}`);
-      return json({tenant, integrations:(rows || []).map(row => integrationSummary(row, details))});
+      const rows = await supabase(`tenant_integrations?tenant_id=eq.${id}&kind=not.like.ai-private-*&select=${fields}`);
+      return json({tenant, integrations:(rows || []).filter(row => !row.kind?.startsWith('ai-private-')).map(row => integrationSummary(row, details))});
     }
     if (!['POST', 'PATCH'].includes(request.method)) return json({error:'Method not allowed.'}, 405);
     const data = await request.json().catch(() => null);

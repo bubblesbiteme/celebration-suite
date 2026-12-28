@@ -5,6 +5,10 @@ import {supabase} from './_shared.mjs';
 // event boundary in addition to the normal role and assignment checks.
 export async function assertEventAccess(ctx, id) {
   await assertAssignment(ctx,id);
+  return assertLicensedEvent(ctx,id);
+}
+
+export async function assertLicensedEvent(ctx,id) {
   const license=ctx.license;
   if (license?.plan_type!=='single_event') return;
   const denied=()=>Object.assign(new Error('Choose the event covered by your license.'),{status:403});

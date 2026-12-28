@@ -16,7 +16,7 @@ export async function handler(event){try{await requirePlatform(event);if(event.h
   table('tenant_clients','select=id,tenant_id,email,created_at&limit=10000'),
   table('tenant_client_users','select=id,tenant_id,email,status,last_login_at,created_at&limit=10000'),
   table('tenant_client_event_access','select=id,tenant_id,client_user_id,event_id,created_at&limit=20000'),
-  table('tenant_integrations','select=id,tenant_id,kind,status,updated_at,created_at&limit=10000'),
+  table('tenant_integrations','kind=not.like.ai-private-*&select=id,tenant_id,kind,status,updated_at,created_at&limit=10000'),
   table('tenant_webhook_deliveries','select=id,tenant_id,status_code,error,attempted_at,event_type&order=attempted_at.desc&limit=5000'),
   table('platform_error_logs','select=id,tenant_id,message,level,created_at,resolved_at&order=created_at.desc&limit=5000'),
   table('tenant_support_tickets','select=id,tenant_id,status,priority,created_at,updated_at&limit=5000'),

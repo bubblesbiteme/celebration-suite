@@ -6,6 +6,9 @@ export async function tenantContext(request){
  const users=await supabase(`tenant_users?id=eq.${encodeURIComponent(session.user_id)}&tenant_id=eq.${encodeURIComponent(session.tenant_id)}&select=*&limit=1`),user=users?.[0];
  if(!user||user.status!=='active')throw Object.assign(new Error('Account access is disabled.'),{status:401});
  const tenants=await supabase(`tenants?id=eq.${encodeURIComponent(session.tenant_id)}&select=*&limit=1`);const tenant=tenants?.[0];if(!tenant)throw Object.assign(new Error('Account not found.'),{status:401});
+ return {session:{...session,role:user.role},user,tenant,...await tenantLicense(tenant)}
+}
+export async function tenantLicense(tenant){
  const licenses=await supabase(`licenses?tenant_id=eq.${encodeURIComponent(tenant.id)}&status=in.(active,past_due,grace)&select=*&order=created_at.desc&limit=20`);
  const now=Date.now();
  const usable=(licenses||[]).filter(l=>{const expires=l?.expires_at?Date.parse(l.expires_at):0,graceEnd=l?.grace_until?Date.parse(l.grace_until):0;return (['active','grace'].includes(l.status)&&(!expires||expires>now))||(l.status==='past_due'&&graceEnd>now)});
@@ -14,7 +17,8 @@ export async function tenantContext(request){
  const expires=license?.expires_at?Date.parse(license.expires_at):0,graceEnd=license?.grace_until?Date.parse(license.grace_until):0;
  const licenseUsable=Boolean(license&&((['active','grace'].includes(license.status)&&(!expires||expires>now))||(license.status==='past_due'&&graceEnd>now)));
  const tenantUsable=!tenant.launch_blocked&&!['billing_suspended','suspended','closed'].includes(tenant.status);
- return{session:{...session,role:user.role},user,tenant,license,active:licenseUsable&&tenantUsable}
+ return {license,active:licenseUsable&&tenantUsable}
+
 }
 export function requireActive(ctx){if(!ctx.active)throw Object.assign(new Error('Subscription or license inactive. Update billing to restore access.'),{status:402})}
 export function eventLimit(ctx){return ctx.license?.plan_type==='single_event'?1:null}

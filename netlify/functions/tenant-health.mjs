@@ -5,7 +5,7 @@ const day=86400000;
 export default async request=>{try{const ctx=await tenantContext(request);requireActive(ctx);if(request.method!=='GET')return json({error:'Method not allowed'},405);
  const tid=encodeURIComponent(ctx.tenant.id);
  const [ints,keys,hooks,deliveries,errors,events,users]=await Promise.all([
-  supabase(`tenant_integrations?tenant_id=eq.${tid}&select=id,kind,status,updated_at,created_at,last_checked_at,last_success_at,last_error,needs_reconnect&order=updated_at.desc`).catch(()=>[]),
+  supabase(`tenant_integrations?tenant_id=eq.${tid}&kind=not.like.ai-private-*&select=id,kind,status,updated_at,created_at,last_checked_at,last_success_at,last_error,needs_reconnect&order=updated_at.desc`).catch(()=>[]),
   supabase(`tenant_api_keys?tenant_id=eq.${tid}&select=id,name,active,last_used_at,created_at`).catch(()=>[]),
   supabase(`tenant_webhooks?tenant_id=eq.${tid}&select=id,name,endpoint_url,active,updated_at,created_at`).catch(()=>[]),
   supabase(`tenant_webhook_deliveries?tenant_id=eq.${tid}&select=id,event_type,success,response_status,error,attempted_at&order=attempted_at.desc&limit=100`).catch(()=>[]),

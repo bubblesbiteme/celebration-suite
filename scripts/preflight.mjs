@@ -225,7 +225,7 @@ check('private documents open via fresh signed URLs',read('netlify/functions/doc
 check('closeout has P&L and gates',read('netlify/functions/closeouts.mjs').includes('estimated_profit')&&read('netlify/functions/closeouts.mjs').includes('inventory_verified')&&read('closeouts.html').includes('Finalize & Archive'));
 check('daily closeout runner configured',read('netlify.toml').includes('event-closeout-run')&&read('netlify.toml').includes('15 8 * * *'));
 check('dashboard separates archive',read('app.html').includes('Active / Upcoming')&&read('app.html').includes('Archive'));
-check('client portal includes guests and floorplan',read('portal.html').includes("['guests','Invitations & Guests']")&&read('portal.html').includes("['floorplan','Floor Plan']"));
+check('client portal includes guests and floorplan',read('portal.html').includes("['guests','Invites & guests']")&&read('portal.html').includes("['floorplan','Floor Plan']"));
 check('client portal backend returns guests and floorplans',read('netlify/functions/client-portal.mjs').includes('guests,floorplans'));
 check('account export includes floor plan versions and closeouts',read('netlify/functions/account-export.mjs').includes('tenant_floorplan_versions')&&read('netlify/functions/account-export.mjs').includes('tenant_event_closeouts'));
 
