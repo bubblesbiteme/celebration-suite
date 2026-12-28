@@ -68,3 +68,28 @@ test('host countdown follows local calendar days across the spring clock change'
  assert.match(countdown('2027-03-12',now),/2<\/strong><span>days ago/);
 });
 
+
+test('DIY view is independent for each event and does not change the professional preference',t=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ t.after(()=>{
+   if(original)Object.defineProperty(globalThis,'localStorage',original);
+   else delete globalThis.localStorage;
+ });
+ const plannerKey='celebration_suite_experience_mode';
+ const prefs=new Map([[plannerKey,'professional']]);
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+   getItem:key=>prefs.get(key),setItem:(key,value)=>prefs.set(key,value)
+ }});
+ const {hostPreference}=globalThis.CSSingleEvent;
+ const first=hostPreference('one');
+ assert.equal(first.guided,true);
+ assert.equal(first.toggle(),true);
+ assert.equal(hostPreference('one').guided,false);
+ assert.equal(hostPreference('two').guided,true);
+ assert.equal(prefs.get(plannerKey),'professional');
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw new Error('Storage unavailable')}});
+ const temporary=hostPreference('one');
+ assert.equal(temporary.guided,true);
+ assert.equal(temporary.toggle(),false);
+ assert.equal(temporary.guided,false);
+});

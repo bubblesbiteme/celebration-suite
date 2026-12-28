@@ -123,7 +123,53 @@ html[data-cs-single-event=true] body.host-portal .shell>main.page{
   .host-portal #content .host-choice{padding:14px;column-gap:10px}
   html body.host-portal.cs-page-event-workspace .shell>header.top{padding:8px 12px!important;gap:6px!important}
   .host-portal .workspace-logo-wrap{display:none!important}
-  .host-portal #workspaceBrand{font-size:16px!important;white-space:normal!important}
+  html body.host-portal.cs-page-event-workspace header.top .brand #workspaceBrand{font-size:16px!important;white-space:normal!important}
   html body.host-portal.cs-page-event-workspace header.top #workspaceBack,html .host-portal header.top #singleSignOut{padding:7px!important;flex-shrink:0!important}
 }
+}
+
+/* Single Event controls stay independent of the professional workspace switcher. */
+@media screen {
+  .host-portal .host-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
+  html body.host-portal .host-actions #hostDiyToggle{
+    display:inline-flex!important;align-items:center;justify-content:center;gap:8px;
+    min-height:44px!important;width:auto!important;padding:8px 13px!important;
+    border:1px solid #c6d4c7!important;border-radius:12px!important;
+    background:#edf3ed!important;color:#254635!important;box-shadow:none!important;
+    font:650 14px/1.25 system-ui,sans-serif!important;text-transform:none!important;
+    white-space:nowrap!important;letter-spacing:normal!important;cursor:pointer
+  }
+  html body.host-portal .host-actions #hostDiyToggle[aria-checked=false]{
+    background:#faf7f2!important;color:#514a4b!important;border-color:#dad4cb!important
+  }
+  .host-switch-track{display:flex;align-items:center;box-sizing:border-box;width:38px;height:22px;padding:3px;border-radius:14px;background:#766e71}
+  .host-switch-track:before{content:'';display:block;width:16px;height:16px;border-radius:100%;background:white}
+  [aria-checked=true]>.host-switch-track{background:#305b45;justify-content:flex-end}
+  .host-switch-state{min-width:22px;font-size:13px}
+  .host-portal #hostDiyToggle:focus-visible,.host-portal .host-link:focus-visible,.host-more-tools summary:focus-visible{outline:3px solid #367457!important;outline-offset:2px}
+  .host-portal #singleSignOut{margin:0}
+  .host-portal #singleSignOut svg{display:none}
+  .host-portal #tabs .host-more-tools{padding:0;margin:6px 0;background:transparent;border:0;box-shadow:none}
+  .host-more-tools summary{padding:13px 6px;cursor:pointer;color:var(--host-green);font:650 14px/1.35 system-ui}
+  [data-host-diy=true] .host-more-tools strong,[data-host-diy=false] .host-more-tools summary,
+  [data-host-diy=false] #content .host-overview,[data-host-diy=true] #content .host-directory{display:none!important}
+  .host-directory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:12px;margin:14px 0}
+  .host-directory-grid .host-nav-group{border-radius:16px;border:1px solid var(--host-line);background:#fff;padding:4px 12px 12px}
+  .host-directory-grid strong{padding-bottom:12px}
+  .host-portal #content .host-directory .host-link{
+    display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;
+    text-align:left;white-space:normal;padding:12px 9px;border:0;border-top:1px solid var(--host-line);
+    color:var(--host-green);background:transparent;border-radius:0;box-shadow:none;
+    font:600 14px/1.35 system-ui;text-decoration:none;cursor:pointer
+  }
+  .host-directory .host-link:after{content:'›';font:18px/1 Georgia,serif}
+  .host-portal #content .host-directory .host-link:hover{background:#edf3ed}
+}
+@media screen and (max-width:560px){
+  html body.host-portal.cs-page-event-workspace header.top #workspaceBack{display:none!important}
+  .host-portal .host-actions{gap:5px}
+  html body.host-portal .host-actions #hostDiyToggle{gap:5px;padding:7px!important;font-size:13px!important}
+  .host-portal #singleSignOut span{display:none}
+  html .host-portal header.top #singleSignOut{display:grid!important;place-items:center;min-width:40px!important}
+  .host-portal #singleSignOut svg{display:block}
 }

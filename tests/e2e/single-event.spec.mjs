@@ -36,8 +36,25 @@ for(const width of [320,390,768,1440]){
   }
   await expect(page.locator('[data-event-qr] canvas')).toBeVisible();
   await expect(page.getByRole('button',{name:'Turn on uploads'})).toBeVisible();
+  const diy=page.getByRole('switch',{name:'DIY mode'});
+  await expect(diy).toBeVisible();
+  await expect(diy).toHaveAttribute('aria-checked','true');
+  await expect(page.locator('.host-overview')).toBeVisible();
+  await expect(page.locator('.host-directory')).toBeHidden();
+  await diy.press('Space');
+  await expect(diy).toHaveAttribute('aria-checked','false');
+  await expect(page.locator('.host-directory')).toBeVisible();
+  await expect(page.locator('.host-directory [data-go=team],.host-directory [data-go=change-orders]')).toHaveCount(0);
+  await page.reload();
+  await expect(diy).toHaveAttribute('aria-checked','false');
+  await expect(page.locator('.host-directory')).toBeVisible();
+  await expect(page.locator('[data-event-qr] canvas')).toBeVisible();
+  await diy.click();
+  await expect(page.locator('.host-overview')).toBeVisible();
+  await expect(page.locator('#singleSignOut')).toBeVisible();
   const toggle=page.locator('#tabs .host-sections');
   if(await toggle.isVisible())await toggle.click();
+  await page.locator('#tabs .host-more-tools summary').click();
   await expect(page.locator('#tabs [data-tab=planning]')).toBeVisible();
   await expect(page.locator('.cs-luxury-mode-wrap')).toBeHidden();
   await expect(page.locator('#tabs [data-tab=team],#tabs [data-tab=change-orders]')).toHaveCount(0);
@@ -57,6 +74,9 @@ for(const plan of ['annual_unlimited','monthly_unlimited']){
   await expect(page.locator('#eventGrid .event-card')).toBeVisible();
   await expect(page.locator('#singleEventStart')).toBeHidden();
   await expect(page.locator('a[href="/crm.html"]')).toBeVisible();
+  await page.goto('/event-workspace.html?id='+event.id);
+  await expect(page.locator('#content')).not.toBeEmpty();
+  await expect(page.locator('#hostDiyToggle')).toHaveCount(0);
  });
 }
 test('inactive Single Event goes to renewal',async({page})=>{
@@ -64,4 +84,19 @@ test('inactive Single Event goes to renewal',async({page})=>{
 });
 test('activated single-event onboarding bypasses professional setup',async({page})=>{
  await mockAccount(page,{existing:true});await page.goto('/onboarding.html');await expect(page).toHaveURL(/event-workspace\.html\?id=test-single-event$/);
+});
+
+test('switching views keeps the current event details draft and respects the license',async({page})=>{
+ await mockAccount(page,{existing:true});
+ await page.goto('/event-workspace.html?id='+event.id+'&tab=settings');
+ const name=page.locator('#eventDetailsForm input[name=title]');
+ await name.fill('Unsaved name');
+ const diy=page.getByRole('switch',{name:'DIY mode'});
+ await diy.click();
+ await expect(name).toHaveValue('Unsaved name');
+ await expect(page).toHaveURL(/tab=settings/);
+ await page.goto('/event-workspace.html?id='+event.id+'&tab=team');
+ await expect(diy).toHaveAttribute('aria-checked','false');
+ await expect(page.locator('.host-directory')).toBeVisible();
+ await expect(page.locator('#tabs [data-tab=team]')).toHaveCount(0);
 });

@@ -144,7 +144,8 @@ window.addEventListener('DOMContentLoaded',()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])),money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format((Number(c)||0)/100),fmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Date TBD';
 const __qs=new URLSearchParams(location.search);const id=__qs.get('id')||__qs.get('event_id');const __requestedTab=__qs.get('tab')||'';
 let staffToken='',key='',data=null,current=(__requestedTab==='inspiration'?'design':__requestedTab)||'overview',draggedId=null,timelineView='list',calendarCursor=new Date(),filters={search:'',priority:'all',assignee:'all',due:'all'},docFilters={search:'',folder:'all',visibility:'all',archive:'active'};
-let experienceMode=localStorage.getItem('celebration_suite_experience_mode')==='diy'?'diy':'professional';
+let experienceMode='professional',hostView;
+try{if(localStorage.getItem('celebration_suite_experience_mode')==='diy')experienceMode='diy'}catch{}
 const guidedTabs=new Set(['overview','ai','guest-photos','planning','timeline','appointments','guests','financials','documents','design','floorplan','inventory','approvals','questionnaires','messages']);
 function singleEventMode(){return data?.experience==='single_event'}
 function guidedMode(){return !staffMode()&&(singleEventMode()||experienceMode==='diy')}
@@ -181,6 +182,18 @@ function workspaceNavHtml(allowedTabs){
 document.addEventListener('click',e=>{document.querySelectorAll('.workspace-more[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open')})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.workspace-more[open]').forEach(d=>d.removeAttribute('open'))});
 const cols=[['ideas','Ideas'],['needs_client','Needs Client'],['waiting_vendor','Waiting on Vendor'],['scheduled','Scheduled'],['completed','Completed']];
+// Switch only presentation. Preserve the active section, edits, QR canvas and license.
+function updateHostView(){
+  const guided=hostView.guided;
+  const toggle=$('#hostDiyToggle');
+  toggle.setAttribute('aria-checked',String(guided));
+  toggle.querySelector('.host-switch-state').textContent=guided?'On':'Off';
+  toggle.title=guided?'Turn off guided planning to show all event tools':'Turn on DIY mode for guided planning';
+  document.body.dataset.hostDiy=String(guided);
+  $('#hero .host-kicker').textContent=guided?'Guided planning':'All event tools';
+  const more=$('#hostTools .host-more-tools');
+  if(more)more.open=!guided||!!more.querySelector('[aria-current="page"]');
+}
 function renderHost(allowedTabs){
   const host=CSSingleEvent,b=data.booking,date=dateOf(b);
   host.apply();
@@ -192,7 +205,28 @@ function renderHost(allowedTabs){
     main.before(nav);
     nav.className='host-nav';
     nav.setAttribute('aria-label','Planning sections');
-    home.insertAdjacentHTML('afterend','<button type="button" id="singleSignOut">Sign out</button>');
+    hostView=host.hostPreference(id);
+    // Keep the host actions outside the hidden professional toolbar.
+    const actions=document.createElement('div');
+    actions.className='host-actions';
+    actions.append(home);
+    actions.insertAdjacentHTML('beforeend',`
+      <button type="button" id="hostDiyToggle" role="switch" aria-label="DIY mode" aria-checked="true">
+        DIY mode <span class="host-switch-track" aria-hidden="true"></span><span class="host-switch-state" aria-hidden="true">On</span>
+      </button>
+      <button type="button" id="singleSignOut" aria-label="Sign out" title="Sign out">
+        <span>Sign out</span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg>
+      </button>`);
+    $('header.top').append(actions);
+    $('#hostDiyToggle').onclick=()=>{
+      const persisted=hostView.toggle();
+      updateHostView();
+      const message=hostView.guided?'DIY mode on. Guided planning is active.':'DIY mode off. All event tools are shown.';
+      toast(message+(persisted?'':' This browser could not save your preference.'));
+    };
+    $('#content').addEventListener('input',e=>{
+      if(e.target.form)e.target.form.dataset.hostEdited='true';
+    });
     $('#singleSignOut').onclick=async()=>{
       try{
         const result=await fetch('/.netlify/functions/auth-logout',{method:'POST'});
@@ -224,7 +258,10 @@ function renderHost(allowedTabs){
     }
     load();
   };
-  $('#content').innerHTML=(current==='overview'?'':host.shortcuts(id,current,current==='guest-photos'))+panel(current);
+  $('#content').innerHTML=current==='overview'
+    ? panel(current)+host.directory(allowedTabs,tabLabel,id)
+    : host.shortcuts(id,current,current==='guest-photos')+panel(current);
+  updateHostView();
   bind();
   $$('#content [data-go]').forEach(btn=>btn.onclick=()=>visitHostSection(btn.dataset.go));
 }
@@ -701,7 +738,7 @@ async function saveBoardOrder(){const items=[];$$('.dropzone').forEach(zone=>{[.
 window.addEventListener('celebration:experience-mode',(e)=>{if(singleEventMode())return;const next=e?.detail?.mode==='diy'?'diy':'professional';if(experienceMode===next)return;experienceMode=next;if(data){current='overview';render();toast(experienceMode==='diy'?'Guided Planning is active. Essential tools are now prioritized.':'Professional Workspace is active. Full operations are now available.')}});
 const EVENT_CACHE_KEY=`sage_event_workspace_${id||'missing'}_v2`;
 function restoreEventCache(){try{const cached=JSON.parse(sessionStorage.getItem(EVENT_CACHE_KEY)||'null');if(!cached?.data)return false;data=cached.data;render();return true}catch{return false}}
-let sharedRefreshBusy=false;let sharedRefreshAt=0;function canRefreshSharedWorkspace(){if(current==='ai'||current==='floorplan')return false;if(adminLayoutSaves.busy || (current==='design' && adminLayoutSaves.unsaved))return false;if(document.visibilityState!=='visible'||sharedRefreshBusy)return false;const active=document.activeElement;if(active&&active.matches?.('input,textarea,select,[contenteditable="true"]'))return false;if(document.querySelector('.modal:not(.hidden),dialog[open],.overlay:not(.hidden)'))return false;return true}async function refreshSharedWorkspace(){if(!canRefreshSharedWorkspace()||Date.now()-sharedRefreshAt<2500)return;sharedRefreshBusy=true;sharedRefreshAt=Date.now();try{await load({quietCacheFailure:true})}catch(e){console.warn('Shared workspace refresh failed',e)}finally{sharedRefreshBusy=false}}window.addEventListener('focus',()=>refreshSharedWorkspace());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshSharedWorkspace()});setInterval(()=>{if(canRefreshSharedWorkspace())refreshSharedWorkspace()},45000);
+let sharedRefreshBusy=false;let sharedRefreshAt=0;function canRefreshSharedWorkspace(){if(singleEventMode() && $('#content form[data-host-edited]'))return false;if(current==='ai'||current==='floorplan')return false;if(adminLayoutSaves.busy || (current==='design' && adminLayoutSaves.unsaved))return false;if(document.visibilityState!=='visible'||sharedRefreshBusy)return false;const active=document.activeElement;if(active&&active.matches?.('input,textarea,select,[contenteditable="true"]'))return false;if(document.querySelector('.modal:not(.hidden),dialog[open],.overlay:not(.hidden)'))return false;return true}async function refreshSharedWorkspace(){if(!canRefreshSharedWorkspace()||Date.now()-sharedRefreshAt<2500)return;sharedRefreshBusy=true;sharedRefreshAt=Date.now();try{await load({quietCacheFailure:true})}catch(e){console.warn('Shared workspace refresh failed',e)}finally{sharedRefreshBusy=false}}window.addEventListener('focus',()=>refreshSharedWorkspace());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshSharedWorkspace()});setInterval(()=>{if(canRefreshSharedWorkspace())refreshSharedWorkspace()},45000);
 async function load({quietCacheFailure=false}={}){if(!id){location.replace('/app.html');return}const hadCache=!!data;if(hadCache){const old=$('#workspaceRefreshState');if(old)old.textContent='Refreshing…'}try{
   if(adminLayoutSaves.busy)await adminLayoutSaves.flush();
   const revision=adminLayoutSaves.revision;

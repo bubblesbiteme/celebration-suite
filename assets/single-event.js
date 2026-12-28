@@ -32,25 +32,52 @@
     ['My celebration',['overview','planning','timeline','financials','appointments']],
     ['Guest experience',['invitations','guests','guest-photos','registration']],
     ['Design & setup',['design','floorplan','inventory','vendors']],
-    ['Planning tools',['documents','questionnaires','approvals','reminders','notes','messages','ai','eventbook','activity','settings']]
+    ['Planning tools',['documents','questionnaires','approvals','reminders','notes','messages','ai','eventbook','activity','settings'],true]
   ];
-  function navigation(allowed,current,label,id) {
+  // A presentation preference, separate from the professional account switch.
+  function hostPreference(id) {
+    const key='celebration_suite_host_diy:'+id;
+    let guided=true;
+    try { guided=root.localStorage.getItem(key)!=='off'; } catch {}
+    return {
+      get guided(){return guided},
+      toggle(){
+        guided=!guided;
+        try {root.localStorage.setItem(key,guided?'on':'off')} catch {return false}
+        return true;
+      }
+    };
+  }
+  const names={guests:'Guests & messages',invitations:'Invites & RSVPs','guest-photos':'Guest photo QR'};
+  function hostGroups(allowed,current,label,id,directory=false) {
     const links=hostLinks(id);
-    const names={guests:'Guests & messages',invitations:'Invites & RSVPs','guest-photos':'Guest photo QR'};
     const item=k=>{
       const text=names[k]||label(k);
       if(k==='invitations')return `<a class="host-link" href="${links.invitations}">${text}</a>`;
-      const attributes=`class="host-link" data-tab="${k}"${current===k?' aria-current="page"':''}`;
-      return k==='guest-photos' ? `<a ${attributes} href="${links.photos}">${text}</a>` :
+      const attributes=`class="host-link" ${directory?'data-go':'data-tab'}="${k}"${current===k?' aria-current="page"':''}`;
+      return k==='guest-photos' ? `<a ${directory?'class="host-link"':attributes} href="${links.photos}">${text}</a>` :
         `<button type="button" ${attributes}>${text}</button>`;
     };
-    const groups=sections.map(([title,keys])=>{
-      const shown=keys.filter(k=>allowed.includes(k==='invitations'?'guests':k));
-      return shown.length ? `<div class="host-nav-group"><strong>${title}</strong>${shown.map(item).join('')}</div>` : '';
+    return sections.map(([title,keys,foldable])=>{
+      const shown=keys.filter(k=>allowed.includes(k==='invitations'?'guests':k) && !(directory&&k==='overview'));
+      if(!shown.length)return '';
+      const items=shown.map(item).join('');
+      if(!directory && foldable){
+        return `<details class="host-more-tools"><summary>More planning tools</summary><div class="host-nav-group"><strong>${title}</strong>${items}</div></details>`;
+      }
+      return `<div class="host-nav-group"><strong>${title}</strong>${items}</div>`;
     }).join('');
+  }
+  function navigation(allowed,current,label,id) {
+    const groups=hostGroups(allowed,current,label,id);
     return `<button type="button" class="host-sections" aria-controls="hostTools" aria-expanded="false">
         <span>☰ &nbsp; Sections</span><b>${names[current]||label(current)}</b></button>
-      <div id="hostTools">${groups}<a class="host-link host-day" href="${links.day}">Event day ↗</a></div>`;
+      <div id="hostTools">${groups}<a class="host-link host-day" href="${hostLinks(id).day}">Event day ↗</a></div>`;
+  }
+  function directory(allowed,label,id) {
+    return `<section class="host-directory"><h2>All event tools</h2>
+      <div class="host-directory-grid">${hostGroups(allowed,null,label,id,true)}</div>
+      <a class="host-link host-day" href="${hostLinks(id).day}">Event day ↗</a></section>`;
   }
   function countdown(date,now=new Date()) {
     if(!date)return '';
@@ -112,5 +139,5 @@
           <button type="button" data-go="planning">${tasks.length?'View checklist':'Add a task'}</button></div>
       </section>`;
   }
-  root.CSSingleEvent={destination,eventUrl,apply,hostLinks,navigation,countdown,hero,shortcuts,overview};
+  root.CSSingleEvent={destination,eventUrl,apply,hostLinks,hostPreference,directory,navigation,countdown,hero,shortcuts,overview};
 })(typeof window==='undefined'?globalThis:window);
