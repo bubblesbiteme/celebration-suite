@@ -1,3 +1,4 @@
+import {invitationSettings, saveInvitation, invitationEmail} from './_invitation.mjs';
 import {json,supabase,clean,origin} from './_shared.mjs';
 import {tenantContext,requireActive,requirePermission,assertEventAccess} from './_tenant.mjs';
 import {sendTenantEmail} from './_mailer.mjs';
@@ -24,15 +25,14 @@ export default async request=>{try{
   if(!eventId)throw new Error('Event ID required.');await assertEventAccess(ctx,eventId);
   const event=(await supabase(`tenant_events?id=eq.${encodeURIComponent(eventId)}&tenant_id=eq.${encodeURIComponent(ctx.tenant.id)}&select=*&limit=1`))?.[0];
   const [guests,ticketAttendees]=await Promise.all([supabase(`tenant_guests?tenant_id=eq.${encodeURIComponent(ctx.tenant.id)}&event_id=eq.${encodeURIComponent(eventId)}&select=*&order=full_name.asc&limit=5000`),supabase(`tenant_ticket_attendees?tenant_id=eq.${encodeURIComponent(ctx.tenant.id)}&event_id=eq.${encodeURIComponent(eventId)}&select=*&order=created_at.asc&limit=5000`).catch(()=>[])]);
+  if(event)event.invitation_settings=invitationSettings(event.invitation_settings);
   return json({event,guests,ticket_attendees:ticketAttendees,site:origin(request)});
  }
  const d=await request.json().catch(()=>({}));
  if(action==='settings'&&request.method==='PATCH'){
-  if(!d.event_id)throw new Error('Event ID required.');await assertEventAccess(ctx,d.event_id);const current=(await supabase(`tenant_events?id=eq.${encodeURIComponent(d.event_id)}&tenant_id=eq.${encodeURIComponent(ctx.tenant.id)}&select=invitation_settings&limit=1`))?.[0];
-  const settings={...(current?.invitation_settings||{}),...(d.settings||{})};
-  for(const k of ['title','welcome_message','event_start_time','event_location','rsvp_deadline','style','primary_color','secondary_color','accent_color'])if(k in settings)settings[k]=clean(settings[k],k==='welcome_message'?3000:300);
-  settings.meal_options=cleanList(settings.meal_options);settings.allow_plus_one=!!settings.allow_plus_one;settings.ask_dietary=!!settings.ask_dietary;settings.ask_song=!!settings.ask_song;settings.collect_meal=!!settings.collect_meal;settings.rsvp_open=settings.rsvp_open!==false;
-  await supabase(`tenant_events?id=eq.${encodeURIComponent(d.event_id)}&tenant_id=eq.${encodeURIComponent(ctx.tenant.id)}`,{method:'PATCH',body:{invitation_settings:settings,updated_at:new Date().toISOString()},prefer:'return=minimal'});return json({ok:true,settings});
+  if(!d.event_id)throw new Error('Event ID required.');await assertEventAccess(ctx,d.event_id);const current=(await supabase(`tenant_events?id=eq.${encodeURIComponent(d.event_id)}&tenant_id=eq.${encodeURIComponent(ctx.tenant.id)}&select=id,tenant_id,invitation_settings&limit=1`))?.[0];
+  const saved=await saveInvitation(current,d.settings||{});
+  return json({ok:true,settings:invitationSettings(saved)});
  }
  if(action==='bulk-import'&&request.method==='POST'){
   if(!d.event_id||!Array.isArray(d.rows))throw new Error('Event and rows are required.');await assertEventAccess(ctx,d.event_id);
@@ -41,10 +41,10 @@ export default async request=>{try{
  }
  if(action==='send-invite'&&request.method==='POST'){
   if(!d.id)throw new Error('Guest ID required.');const guest=(await supabase(`tenant_guests?id=eq.${encodeURIComponent(d.id)}&tenant_id=eq.${encodeURIComponent(ctx.tenant.id)}&select=*&limit=1`))?.[0];if(!guest)throw new Error('Guest not found.');await assertEventAccess(ctx,guest.event_id);if(!guest.email)throw new Error('Guest has no email address.');
-  const event=(await supabase(`tenant_events?id=eq.${encodeURIComponent(guest.event_id)}&select=id,title,event_date,venue,invitation_settings&limit=1`))?.[0],settings=event?.invitation_settings||{},inviteCode=guest.invitation_code||code();if(!guest.invitation_code)await supabase(`tenant_guests?id=eq.${encodeURIComponent(guest.id)}`,{method:'PATCH',body:{invitation_code:inviteCode},prefer:'return=minimal'});
+  const event=(await supabase(`tenant_events?id=eq.${encodeURIComponent(guest.event_id)}&tenant_id=eq.${encodeURIComponent(ctx.tenant.id)}&select=id,title,event_date,venue,invitation_settings&limit=1`))?.[0],inviteCode=guest.invitation_code||code();if(!guest.invitation_code)await supabase(`tenant_guests?id=eq.${encodeURIComponent(guest.id)}`,{method:'PATCH',body:{invitation_code:inviteCode},prefer:'return=minimal'});
   const link=`${origin(request)}/rsvp-public.html?event=${encodeURIComponent(event.id)}&code=${encodeURIComponent(inviteCode)}`;
-  const body=`You're invited to ${event.title}.\n\n${settings.welcome_message||''}\n\nDate: ${event.event_date||'TBD'}${settings.event_start_time?` at ${settings.event_start_time}`:''}\nLocation: ${settings.event_location||event.venue||'TBD'}\n\nRSVP: ${link}`;
-  await sendTenantEmail(ctx.tenant,{to:guest.email,subject:settings.title||`You're invited: ${event.title}`,body});await supabase(`tenant_guests?id=eq.${encodeURIComponent(guest.id)}`,{method:'PATCH',body:{invitation_sent_at:new Date().toISOString()},prefer:'return=minimal'});return json({ok:true,link});
+  await sendTenantEmail(ctx.tenant,{to:guest.email,...invitationEmail(event,link)});
+  await supabase(`tenant_guests?id=eq.${encodeURIComponent(guest.id)}`,{method:'PATCH',body:{invitation_sent_at:new Date().toISOString()},prefer:'return=minimal'});return json({ok:true,link});
  }
  if(action==='send-all'&&request.method==='POST'){
   if(!d.event_id)throw new Error('Event ID required.');await assertEventAccess(ctx,d.event_id);const guests=await supabase(`tenant_guests?tenant_id=eq.${encodeURIComponent(ctx.tenant.id)}&event_id=eq.${encodeURIComponent(d.event_id)}&email=not.is.null&invitation_sent_at=is.null&select=id`);let sent=0,failed=0;for(const g of guests||[]){try{const fake=new Request(`${request.url.split('?')[0]}?action=send-invite`,{method:'POST',headers:request.headers,body:JSON.stringify({id:g.id})});const r=await (await import('./guests.mjs')).default(fake);if(r.ok)sent++;else failed++;}catch{failed++;}}return json({ok:true,sent,failed});
