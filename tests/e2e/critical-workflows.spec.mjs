@@ -39,12 +39,19 @@ test('planner critical pages open without browser errors',async({page})=>{
   }
 });
 
-test('inventory edit form exposes rental, image and persistence controls',async({page})=>{
+test('inventory editor opens on demand with rental, optional image and save controls',async({page})=>{
   await plannerLogin(page);await page.goto('/inventory.html');
+  await expect(page.locator('#itemForm')).toBeHidden();
+  await page.locator('#addItem').click();
+  await expect(page.getByRole('dialog',{name:'Add inventory item'})).toBeVisible();
+  await expect(page.locator('#itemForm input[name=name]')).toBeFocused();
   await expect(page.locator('input[name=rentable]')).toBeVisible();
   await expect(page.locator('input[name=rental_price]')).toBeVisible();
   await expect(page.locator('#manualPhoto')).toBeVisible();
-  await expect(page.locator('button[type=submit]')).toBeVisible();
+  await expect(page.locator('#manualPhoto')).not.toHaveAttribute('required');
+  await expect(page.locator('#itemForm button[type=submit]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#addItem')).toBeFocused();
 });
 
 test('floor plan supports object add/move and survives a page reload',async({page})=>{

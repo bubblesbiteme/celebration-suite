@@ -1,0 +1,171 @@
+/* Page headers keep their original controls, license visibility and print behavior.
+   The frame layer only takes precedence for visual properties that old pages lock. */
+.cs-site-header,.cs-site-footer {
+  --frame-ink:#35283b;
+  --frame-muted:#615966;
+  --frame-paper:#fffefa;
+  --frame-line:#e1ddd6;
+  --frame-sage:#335745;
+  --frame-serif:var(--lux-font-display,Georgia,serif);
+  --frame-ui:var(--lux-font-ui,system-ui,sans-serif);
+  box-sizing:border-box;
+}
+.cs-site-header *, .cs-site-footer * {box-sizing:border-box}
+.cs-site-header:not(.inventory-bar),.cs-site-header .topin,.cs-site-header .cs-site-identity,
+.cs-site-header .cs-site-actions,.cs-site-footer,.cs-site-footer nav {
+  display:flex;align-items:center
+}
+.cs-site-header .cs-site-identity {gap:11px;min-width:0;text-decoration:none}
+.cs-site-header .cs-site-actions {justify-content:flex-end;flex-wrap:wrap;gap:7px}
+.cs-site-header .cs-site-actions > :is(a,button),.cs-site-footer a {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px
+}
+.cs-site-header .cs-site-identity > * {min-width:0}
+.cs-site-header .cs-site-logo {width:40px;height:40px;border-radius:10px;object-fit:contain;flex:none}
+.cs-account-header + main {margin-top:clamp(20px,4vw,50px)!important}
+.cs-account-header .auth-product-brand {margin:0;gap:0;align-items:start}
+.cs-account-header .auth-product-brand img {max-width:min(200px,100%);height:auto}
+.cs-account-header .auth-product-brand span {font-size:11px}
+.cs-site-footer {
+  clear:both;max-width:100%;margin:28px 0 0;padding:18px clamp(16px,3vw,42px);
+  gap:10px 26px;flex-wrap:wrap;justify-content:space-between;background:var(--frame-paper);
+  border-top:1px solid var(--frame-line);color:var(--frame-muted);font:13px/1.5 var(--frame-ui);
+}
+.cs-site-footer > div {display:flex;gap:4px 14px;align-items:baseline;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.cs-site-footer strong {color:var(--frame-ink);font:600 17px/1.3 var(--frame-serif);letter-spacing:-.015em}
+.cs-site-footer nav,.cs-site-footer > div:last-child:not(:first-child) {display:flex;align-items:center;flex-wrap:wrap;gap:2px 20px}
+.cs-site-footer a {color:var(--frame-sage);min-height:42px;font:650 13px/1.4 var(--frame-ui);text-decoration:none}
+.cs-site-footer a:hover {text-decoration:underline;text-underline-offset:4px}
+.cs-site-footer[hidden],.cs-site-header[hidden],.cs-site-header [hidden] {display:none!important}
+
+@layer site-frame {
+  @media screen {
+    .cs-site-header {
+      background:var(--frame-paper)!important;color:var(--frame-ink)!important;
+      border:0!important;border-bottom:1px solid var(--frame-line)!important;
+      box-shadow:none!important;max-width:100%!important;min-width:0!important;
+    }
+    .cs-site-header:not(.inventory-bar),.cs-site-header .topin {
+      align-items:center!important;justify-content:space-between!important;gap:10px 18px!important;
+      flex-wrap:wrap!important;min-width:0!important;height:auto!important;max-height:none!important;
+    }
+    .cs-site-header:not(.inventory-bar) {min-height:72px!important;padding:12px clamp(16px,2.2vw,34px)!important}
+    .cs-site-header .topin {flex:1 1 100%;padding:0!important;width:100%;margin-inline:auto}
+    .cs-site-header .cs-site-identity {
+      color:var(--frame-ink)!important;min-width:0!important;max-width:100%!important;
+      align-items:center!important;text-decoration:none!important;gap:10px!important;
+      font:600 19px/1.2 var(--frame-serif)!important;letter-spacing:-.018em!important;
+      text-transform:none!important;white-space:normal!important;overflow-wrap:anywhere;
+    }
+    .cs-site-header :is(.brand-title,#workspaceBrand,.brand h1,#tenantName,.demo-brand-copy strong) {
+      color:var(--frame-ink)!important;font:600 20px/1.2 var(--frame-serif)!important;
+      text-transform:none!important;letter-spacing:-.02em!important;white-space:normal!important;
+      overflow-wrap:anywhere!important;max-width:100%!important;overflow:visible!important;margin:0!important;
+    }
+    .cs-site-header :is(.brand small,.demo-brand-copy span,.sync-status,.demo-pill,.cs-mode-label,.auth-product-brand span) {
+      color:var(--frame-muted)!important;opacity:1!important;text-transform:none!important;
+      font:500 12px/1.4 var(--frame-ui)!important;letter-spacing:normal!important;
+      max-width:100%;white-space:normal!important;overflow-wrap:anywhere;
+    }
+    .cs-site-header :is(.brand-mark,.workspace-logo-wrap,.demo-brand-mark,.mark,#tenantMark) {
+      flex:none!important;width:42px!important;height:42px!important;overflow:hidden!important;
+      border:1px solid var(--frame-line)!important;border-radius:11px!important;
+      box-shadow:none!important;background:#f4f5ee!important;color:var(--frame-sage)!important;
+    }
+    .cs-site-header :is(.brand-mark,.workspace-logo-wrap,.demo-brand-mark,.mark) img {
+      width:100%!important;height:100%!important;object-fit:contain!important;padding:0!important
+    }
+    .cs-site-header :is(.brand-fallback,.workspace-initials) {color:var(--frame-sage)!important}
+    .cs-site-header .cs-site-actions {
+      align-items:center!important;justify-content:flex-end!important;flex-flow:row wrap!important;
+      gap:7px!important;min-width:0!important;max-width:100%!important;max-height:none!important;
+      height:auto!important;overflow:visible!important;margin-left:auto!important
+    }
+    .cs-site-header:not(.inventory-bar) :is(.cs-site-actions > a,.cs-site-actions > button),
+    .cs-site-header > :is(button,a:not(.cs-site-identity)) {
+      background:#fffefa!important;color:var(--frame-ink)!important;box-shadow:none!important;
+      font:650 13px/1.3 var(--frame-ui)!important;letter-spacing:normal!important;text-transform:none!important;
+      min-height:42px!important;padding:9px 13px!important;max-width:100%!important;
+      width:auto!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;
+      border:1px solid #d9d7ce!important;border-radius:10px!important;
+      text-decoration:none!important;cursor:pointer;text-align:center!important;transform:none!important
+    }
+    .cs-site-header:not(.inventory-bar) .cs-site-actions > :is(.cs-command-trigger,[data-context-help],a[href="/knowledge-base.html"]) {
+      border-color:transparent!important;background:transparent!important
+    }
+    .cs-site-header .cs-command-trigger kbd {
+      background:#f3f5f1!important;color:var(--frame-ink)!important;border-color:#d6ded3!important
+    }
+    .cs-site-header .cs-site-actions > :is(a,button):not(:disabled):hover {
+      background:#edf2e9!important;border-color:#c7d0c3!important;color:var(--frame-ink)!important
+    }
+    .cs-site-header .cs-site-actions > :is(a,button):is(.primary,.pink,.sage,#newEventBtn) {
+      background:var(--frame-sage)!important;border-color:var(--frame-sage)!important;color:white!important
+    }
+    .cs-site-header .cs-site-actions > :is(a,button):is(.primary,.pink,.sage,#newEventBtn):not(:disabled):hover {
+      background:#224432!important;color:#fff!important
+    }
+    .cs-site-header :is(.cs-luxury-mode-wrap,.cs-mode-segmented,.demo-pill) {
+      background:#eff2eb!important;border-color:#d1dacd!important;max-width:100%!important
+    }
+    .cs-site-header .cs-mode-segment {color:var(--frame-ink)!important;min-height:35px!important}
+    .cs-site-header .cs-mode-segment[aria-pressed=true] {background:#fff!important;color:var(--frame-sage)!important}
+    .cs-site-header :focus-visible,.cs-site-footer :focus-visible {outline:2px solid #315c49!important;outline-offset:3px!important}
+    .cs-site-header #workspaceBack::after {content:none!important}
+    .cs-site-header :is(h1,p) {color:var(--frame-ink)!important}
+    .cs-site-header .cs-site-actions[hidden],.cs-site-header [hidden],.cs-site-footer[hidden] {display:none!important}
+    .cs-site-footer.lux-footer {padding:20px 0!important;background:transparent!important}
+    .cs-site-footer.lux-footer :is(strong,span,a) {color:var(--frame-ink)!important}
+  }
+  @media screen and (max-width:1000px) {
+    .cs-site-header:not(.inventory-bar) {position:static!important;gap:10px!important;min-height:64px!important;padding:10px 14px!important}
+    .cs-site-header .cs-site-actions {gap:6px!important}
+    .cs-site-header .cs-site-actions > :is(a,button) {padding:8px 10px!important}
+    .cs-site-header .cs-site-actions > .cs-command-trigger {min-width:42px!important}
+  }
+  @media screen and (max-width:680px) {
+    .cs-site-header:not(.inventory-bar) .cs-site-actions {flex-basis:100%!important;justify-content:flex-start!important;margin:0!important}
+    .cs-site-header :is(.brand-title,#workspaceBrand,.brand h1,#tenantName,.demo-brand-copy strong) {font-size:18px!important}
+    .cs-site-header .cs-site-actions > :is(a,button) {font-size:13px!important}
+    .cs-site-header .cs-site-identity {font-size:17px!important}
+    .cs-site-header .cs-site-logo {height:36px!important;width:36px!important}
+    .cs-site-footer {padding:15px 16px!important;gap:6px!important;align-items:flex-start!important;flex-direction:column!important}
+    .cs-site-footer > div {gap:4px 14px!important}
+  }
+  @media screen {
+    /* The personal workspace has a dedicated 68px grid row and sticky tools. */
+    .host-portal .cs-site-header {
+      height:68px!important;min-height:68px!important;position:sticky!important;flex-wrap:nowrap!important;
+      padding-block:8px!important;gap:8px!important;
+    }
+    .host-portal .cs-site-header #workspaceBrand {
+      display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important
+    }
+    .cs-site-header .cs-site-actions .cs-luxury-mode-wrap {flex-wrap:wrap!important}
+  }
+}
+@media print {
+  .cs-site-footer,.cs-site-header .cs-site-actions,.cs-account-header {display:none!important}
+}
+
+@layer site-frame {
+  @media screen {
+    .cs-site-header .cs-site-actions > a,.cs-site-header .cs-site-actions > button {justify-content:center!important}
+    .cs-site-header .cs-site-actions .cs-command-trigger svg{flex:none}
+    .cs-site-header .cs-site-identity .cs-site-logo{flex-shrink:0!important}
+    .cs-site-header .cs-site-actions :is(.cs-mode-segmented,.cs-mode-segment){min-width:0!important}
+    .cs-site-header .cs-site-actions .cs-mode-segmented{flex-wrap:wrap!important}
+    .cs-site-header .cs-site-actions .cs-mode-segment{white-space:normal!important}
+    .cs-site-header :is(.cs-site-identity, .cs-site-actions, .topin){box-sizing:border-box}
+    html[data-cs-single-event=true] .cs-site-footer nav{display:none!important}
+  }
+  @media screen and (max-width:680px){
+    .cs-site-header .cs-site-actions .cs-command-trigger kbd, .cs-site-header .cs-mode-label{display:none!important}
+    .cs-site-header .cs-site-actions > :is(a,button){flex:1 1 auto!important}
+    .cs-site-header .cs-site-actions .cs-luxury-mode-wrap {flex:1 0 100%!important;justify-content:center!important}
+    .cs-site-header .cs-mode-segmented{width:100%!important}
+    .cs-site-header .cs-mode-segment{flex:1!important}
+    .cs-site-footer{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
+    body:has(.cs-nav-dock) .cs-site-footer,.host-portal .cs-site-footer,.cs-page-portal .cs-site-footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+  }
+}

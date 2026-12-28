@@ -49,13 +49,14 @@
       document.querySelectorAll('.brand:not(.product-brand) .brand-title').forEach(el=>el.textContent=brand.business_name);
       document.querySelectorAll('.brand:not(.product-brand) .brand-mark img:not(.product-logo)').forEach(img=>{img.src=brand.logo_url;img.alt=`${brand.business_name} logo`});
     }
+    window.CSBrand.current=brand;
     window.dispatchEvent(new CustomEvent('celebration:brand-applied',{detail:brand}));
     return brand;
   }
   async function loadPlanner(){try{let d;if(window.WLP?.api)d=await WLP.api('tenant-settings');else{const r=await fetch('/.netlify/functions/tenant-settings',{credentials:'same-origin'});if(!r.ok)return null;d=await r.json()}return apply(d.tenant||d)}catch{return null}}
   window.CSBrand={DEFAULTS,normalize,apply,loadPlanner};
-  const skip=new Set(['/index.html','/pricing.html','/register.html','/login.html','/activate.html','/platform-admin.html','/platform-login.html','/privacy.html','/terms.html','/eula.html','/proposal-public.html','/questionnaire-public.html','/approval-public.html','/change-order-public.html','/registration-public.html','/ticket.html','/rsvp-public.html','/pay-invoice.html','/portal.html','/client-login.html','/portal-login.html','/my-events.html']);
-  const auto=()=>{if(!skip.has(location.pathname) && !document.querySelector('[data-loads-brand]'))loadPlanner()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',auto);else auto();
+  const skip=new Set(['/index.html','/pricing.html','/register.html','/login.html','/activate.html','/platform-admin.html','/platform-login.html','/privacy.html','/terms.html','/eula.html','/proposal-public.html','/questionnaire-public.html','/approval-public.html','/change-order-public.html','/registration-public.html','/ticket.html','/rsvp-public.html','/pay-invoice.html','/portal.html','/client-login.html','/portal-login.html','/my-events.html','/guest-photo-upload.html','/client-security.html','/contract-public.html','/staff-invite.html','/checkout-success.html','/forgot-password.html','/reset-password.html','/license-expired.html','/partner-portal.html','/instant-book.html','/decor-rentals.html','/change-password.html']);
+  const auto=()=>{if(!skip.has(location.pathname.replace(/(?:\.html)?$/,'.html')) && !document.querySelector('[data-loads-brand]'))loadPlanner()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',auto);else auto();
 })();
 
 ;(()=>{if(!document.querySelector("script[data-cs-release-notices]")){const s=document.createElement("script");s.src="/assets/release-notices.js";s.dataset.csReleaseNotices="1";document.head.appendChild(s)}})();

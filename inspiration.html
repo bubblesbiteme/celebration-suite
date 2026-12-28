@@ -6,14 +6,65 @@
 
   <link rel="stylesheet" href="/assets/premium-experience.css">
   <link rel="stylesheet" href="/assets/ultra-luxury.css">
+<style>
+html body .topbar .brand-title{color:#fff}
+@media(min-width:761px){.studio-panel{top:80px;max-height:calc(100vh - 95px)}}
+.studio-panel #fileInput{width:100%}
+.studio-panel,.studio-panel .field,.inventory-grid .inv{min-width:0;overflow-wrap:anywhere}
+.studio-panel .split{grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio-panel .field input,.studio-panel .field select,.studio-panel .field textarea{min-width:0;max-width:100%}
+.inventory-help,.inventory-info{font-size:.8rem;line-height:1.45;color:#5e5661;margin:6px 0 10px}
+.inventory-grid .inv{color:inherit;align-content:start}
+.inventory-grid .inv small{display:block;font-size:.72rem;margin-top:4px}
+.inventory-grid .inv img,.inventory-grid .inv .no-photo{display:grid;width:100%;aspect-ratio:4/3;border-radius:8px}
+.no-photo{place-items:center;text-align:center;padding:7px;color:#695966;background:#f1ede5;font-size:.76rem;pointer-events:none}
+.pin .no-photo{display:grid;height:100%;font:1rem Georgia,serif;overflow-wrap:anywhere}
+.pin .overlay{overflow-wrap:anywhere}
+.pin .overlay small{font-size:.7rem}
+.pin.selected:not(.locked) .overlay{padding-right:30px}
+.inventory-link{margin-bottom:12px;border:1px solid var(--border);border-radius:12px;padding:12px;background:#faf8f3}
+.inventory-link select{margin-top:6px}
+.inventory-link .inventory-info{display:block}
+.reserve-choice{display:flex;gap:8px;align-items:center;font-size:.85rem;font-weight:700;min-height:34px;cursor:pointer}
+html .reserve-choice input,html .studio .inspector input[type=checkbox]{margin:0;width:18px;height:18px;min-height:18px;flex:none;accent-color:var(--brand-primary)}
+#addInventoryDialog{padding:22px;background:#fff;color:inherit;width:min(390px,92vw);border:1px solid var(--border);border-radius:18px;overflow-wrap:anywhere}
+#addInventoryDialog::backdrop{background:rgba(30,22,32,.44)}
+#addInventoryDialog h2{margin:0}
+#addInventoryDialog .actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px}
+#addInventoryError{color:#8d2929;font-size:.84rem}
+@media(max-width:760px){.studio-grid{grid-template-columns:minmax(0,1fr)}.inventory-grid{grid-template-columns:repeat(auto-fill,minmax(min(118px,100%),1fr));max-height:350px;overflow:auto}.studio #eventSelect{min-width:0!important;width:100%}.studio .page-head{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head><body><header class="topbar"><div class="brand"><div class="brand-mark product-mark"><img src="/assets/celebration-suite-mark.svg"></div><div><div class="brand-title">Celebration Suite</div><small>Design Studio</small></div></div><div class="top-actions"><a class="btn" id="eventBack" href="/app.html">← Event Workspace</a><a class="btn" id="masterInventoryBtn" href="/inventory-design-picker.html">Master Inventory</a><button class="btn" onclick="window.print()">Print / PDF</button><a class="btn" href="/app.html">Dashboard</a></div></header>
-<main class="studio"><div class="page-head"><div><h1>Inspiration & Design Studio</h1><p class="muted">Build the event visually like a physical dream board. Drag, overlap, resize, rotate, layer, shortlist and approve design elements.</p></div><select id="eventSelect" style="min-width:280px"></select></div><div class="summary" id="summary"></div><div class="help-chips"><span>Drag anywhere</span><span>Resize from corner</span><span>Rotate</span><span>Front / back layers</span><span>Double-click to enlarge</span><span>Inventory quantities reconcile when approved</span></div>
-<div class="studio-grid"><aside class="studio-panel"><h3>Add Inspiration</h3><div id="uploadDrop" class="upload-drop"><strong>Upload image</strong><p class="muted" style="font-size:.72rem">JPG, PNG, WEBP or GIF · max 6 MB</p><input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div><div class="section-title">or use a link</div><form id="addForm"><div class="field"><label>Image URL</label><input name="image_url" placeholder="https://..."></div><div class="field"><label>Title</label><input name="title" placeholder="Sage cheesecloth tablescape"></div><div class="split"><div class="field"><label>Category</label><select name="category"><option>overall</option><option>ceremony</option><option>reception</option><option>florals</option><option>tablescape</option><option>lighting</option><option>cake</option><option>colors</option><option>signage</option><option>other</option></select></div><div class="field"><label>Status</label><select name="status"><option>idea</option><option>shortlisted</option><option>approved</option><option>rejected</option></select></div></div><div class="field"><label>Notes</label><textarea name="notes"></textarea></div><button class="btn primary" style="width:100%">Add to Board</button></form><div class="section-title">Master Inventory</div><input id="inventorySearch" placeholder="Search inventory"><select id="inventoryCategory" style="margin:7px 0"><option value="">All categories</option></select><div id="inventory" class="inventory-grid"></div></aside>
+<main class="studio"><div class="page-head"><div><h1>Inspiration & Design Studio</h1><p class="muted">Build the event visually like a physical dream board. Drag, overlap, resize, rotate, layer, shortlist and approve design elements.</p></div><select id="eventSelect" style="min-width:280px"></select></div><div class="summary" id="summary"></div><div class="help-chips"><span>Drag anywhere</span><span>Resize from corner</span><span>Rotate</span><span>Front / back layers</span><span>Double-click to enlarge</span><span>Inventory links are optional · reserve on approval only if selected</span></div>
+<div class="studio-grid"><aside class="studio-panel"><h3>Add Inspiration</h3><div id="uploadDrop" class="upload-drop"><strong>Upload image</strong><p class="muted" style="font-size:.72rem">JPG, PNG, WEBP or GIF · max 6 MB</p><input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div><div class="section-title">or use a link</div><form id="addForm"><div class="field"><label>Image URL</label><input name="image_url" placeholder="https://..."></div><div class="field"><label>Title</label><input name="title" placeholder="Sage cheesecloth tablescape"></div><div class="split"><div class="field"><label>Category</label><select name="category"><option>overall</option><option>ceremony</option><option>reception</option><option>florals</option><option>tablescape</option><option>lighting</option><option>cake</option><option>colors</option><option>signage</option><option>other</option></select></div><div class="field"><label>Status</label><select name="status"><option>idea</option><option>shortlisted</option><option>approved</option><option>rejected</option></select></div></div><div class="field"><label>Notes</label><textarea name="notes"></textarea></div><button class="btn primary" style="width:100%">Add to Board</button></form><div class="section-title">Master Inventory</div><p class="inventory-help">Choose an item to add it to the board. To link an existing image, select it on the board first.</p>
+<div class="field"><input id="inventorySearch" type="search" aria-label="Search inventory" placeholder="Name, SKU, category or location"><select id="inventoryCategory" aria-label="Filter inventory by category" style="margin-top:7px"><option value="">All categories</option></select></div><div id="inventory" class="inventory-grid"></div></aside>
 <section class="board-wrap"><div class="toolbar"><button class="btn" id="zoomOut">− Zoom</button><button class="btn" id="zoomIn">+ Zoom</button><button class="btn" id="zoomReset">100%</button><button class="btn" id="autoArrange">Auto Arrange</button><button class="btn" id="boardSettings">Board Settings</button><span id="saveState" class="save-state" role="status"></span></div><div id="filters" class="status-row"></div><div id="boardShell" class="board-shell"><div id="board" class="board"></div></div></section>
-<aside class="studio-panel inspector"><h3>Selected Item</h3><div id="inspector" class="inspector-empty">Select an image on the board to edit its design details.</div><div class="section-title">Board settings</div><div id="boardConfig"></div></aside></div></main><div id="lightbox" class="lightbox"><button class="btn" onclick="lightbox.classList.remove('open')">×</button><img id="lightboxImg"></div><script src="/assets/app.js"></script><script src="/assets/tenant-branding.js"></script><script src="/assets/runtime-compat.js"></script><script src="/assets/inspiration-layout.js"></script><script>
-let model={items:[],inventory:[],reservations:[],board:null},selected=null,gesture=null,zoom=1,filter='all',loadedEvent=null;const qs=new URLSearchParams(location.search),initialEvent=qs.get('event_id');
+<aside class="studio-panel inspector"><h3>Selected Item</h3><div id="inspector" class="inspector-empty">Select a board item to edit its details or link inventory.</div><div class="section-title">Board settings</div><div id="boardConfig"></div></aside></div></main>
+<dialog id="addInventoryDialog" aria-labelledby="addInventoryTitle">
+  <form id="addInventoryForm">
+    <h2 id="addInventoryTitle"></h2>
+    <p id="addInventoryInfo" class="inventory-info"></p>
+    <div class="field"><label for="addInventoryQty">Quantity needed</label><input id="addInventoryQty" type="number" min="1" step="1" required value="1"></div>
+    <label class="reserve-choice"><input id="addInventoryReserve" type="checkbox"> Reserve when approved</label>
+    <p class="inventory-help">Leave unchecked to link the item without reserving stock. Approval checks availability if you opt in.</p>
+    <div id="addInventoryError" role="alert"></div>
+    <div class="actions"><button type="button" id="cancelInventory" class="btn">Cancel</button><button class="btn primary" id="submitInventory">Add to board</button></div>
+  </form>
+</dialog>
+<div id="lightbox" class="lightbox"><button class="btn" onclick="lightbox.classList.remove('open')">×</button><img id="lightboxImg"></div><script src="/assets/app.js"></script><script src="/assets/tenant-branding.js"></script><script src="/assets/runtime-compat.js"></script><script src="/assets/inspiration-layout.js"></script><script>
+let model={items:[],inventory:[],reservations:[],board:null},selected=null,gesture=null,zoom=1,filter='all',loadedEvent=null;const qs=new URLSearchParams(location.search),initialEvent=qs.get('event_id')||qs.get('booking_id')||qs.get('id');
+selected=qs.get('focus_item');
 const statusLabel=s=>({idea:'Idea',shortlisted:'Shortlisted',approved:'Approved',rejected:'Rejected'}[s]||s);const zmax=()=>Math.max(1,...model.items.map(x=>Number(x.z_index??1)));const zmin=()=>Math.min(1,...model.items.map(x=>Number(x.z_index??1)));
-async function events(){const d=await WLP.api('events');eventSelect.innerHTML=(d.events||[]).map(e=>`<option value="${e.id}">${WLP.esc(e.title)} · ${WLP.fmtDate(e.event_date)}</option>`).join('');if(initialEvent)eventSelect.value=initialEvent;eventBack.href='/event-workspace.html?id='+encodeURIComponent(eventSelect.value);masterInventoryBtn.href='/inventory-design-picker.html?booking_id='+encodeURIComponent(eventSelect.value)+'&return_to='+encodeURIComponent('/inspiration.html?event_id='+eventSelect.value);await load()}
+async function events(){
+  const d=await WLP.api('events');
+  eventSelect.innerHTML=(d.events||[]).map(e=>`<option value="${WLP.esc(e.id)}">${WLP.esc(e.title)} · ${WLP.fmtDate(e.event_date)}</option>`).join('');
+  if(initialEvent)eventSelect.value=initialEvent;
+  await load();
+  if(selected)showSelectedPin();
+}
+function showSelectedPin(){
+  board.querySelector('.pin.selected')?.scrollIntoView({block:'center',inline:'center'});
+}
 const studioSaves = InspirationLayout.create({
   findItem: id => model.items.find(x => x.id === id),
   write: ({id,...body}) => WLP.api('inspiration?event_id='+encodeURIComponent(loadedEvent)+'&id='+encodeURIComponent(id), {
@@ -38,24 +89,68 @@ async function load(){
   if(loadedEvent!==eventId)studioSaves.reset();
   loadedEvent=eventId;
   model=next;
+  model.inventory=(model.inventory||[]).filter(x=>x.is_active!==false);
+  model.reservations=model.reservations||[];
   studioSaves.updateStatus();
-  eventBack.href='/event-workspace.html?id='+encodeURIComponent(eventSelect.value);masterInventoryBtn.href='/inventory-design-picker.html?booking_id='+encodeURIComponent(eventSelect.value)+'&return_to='+encodeURIComponent('/inspiration.html?event_id='+eventSelect.value);if(selected&&!model.items.some(x=>x.id===selected))selected=null;render()}
+  eventBack.href='/event-workspace.html?id='+encodeURIComponent(eventId)+'&tab=design';
+  masterInventoryBtn.href='/inventory-design-picker.html?booking_id='+encodeURIComponent(eventId)+'&return_to='+encodeURIComponent('/inspiration.html?event_id='+encodeURIComponent(eventId));
+  if(selected&&!model.items.some(x=>x.id===selected))selected=null;
+  render();
+}
 function render(){const counts={all:model.items.length,idea:0,shortlisted:0,approved:0,rejected:0};model.items.forEach(x=>counts[x.status]=(counts[x.status]||0)+1);summary.innerHTML=`<div><b>${counts.all}</b><small>Board items</small></div><div><b>${counts.shortlisted}</b><small>Shortlisted</small></div><div><b>${counts.approved}</b><small>Approved</small></div><div><b>${model.items.filter(x=>x.inventory_item_id).reduce((s,x)=>s+Number(x.requested_quantity||1),0)}</b><small>Inventory units shown</small></div>`;filters.innerHTML=['all','idea','shortlisted','approved','rejected'].map(s=>`<button class="status-btn ${filter===s?'active':''}" onclick="filter='${s}';renderBoard()">${statusLabel(s)} (${counts[s]||0})</button>`).join('');renderInventory();renderBoard();renderInspector();renderBoardConfig()}
-function renderInventory(){const q=inventorySearch.value.trim().toLowerCase(),cat=inventoryCategory.value;const cats=[...new Set(model.inventory.map(x=>x.category).filter(Boolean))].sort();const prior=inventoryCategory.value;inventoryCategory.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option value="${WLP.esc(c)}">${WLP.esc(c)}</option>`).join('');inventoryCategory.value=prior;const arr=model.inventory.filter(x=>(!q||[x.name,x.category,x.sku,x.storage_location].join(' ').toLowerCase().includes(q))&&(!cat||x.category===cat));inventory.innerHTML=arr.map(x=>`<button class="inv" onclick="addInv('${x.id}')"><img src="${WLP.esc(x.image_url)}"><strong>${WLP.esc(x.name)}</strong><small>${WLP.esc(x.category||'Inventory')} · ${Number(x.quantity||0)} owned</small></button>`).join('')||'<p class="muted">No inventory matches.</p>'}
+function inventoryMatches(x,q){
+  return [x.name,x.category,x.sku,x.storage_location].join(' ').toLowerCase().includes(q);
+}
+function inventoryInfo(x){
+  return [x.sku,x.category,(Number(x.quantity)||0)+' owned',x.storage_location].filter(Boolean).join(' · ');
+}
+function renderInventory(){
+  const q=inventorySearch.value.trim().toLowerCase();
+  const cats=[...new Set(model.inventory.map(x=>x.category).filter(Boolean))].sort();
+  const cat=cats.includes(inventoryCategory.value)?inventoryCategory.value:'';
+  inventoryCategory.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option value="${WLP.esc(c)}">${WLP.esc(c)}</option>`).join('');
+  inventoryCategory.value=cat;
+  const arr=model.inventory.filter(x=>inventoryMatches(x,q)&&(!cat||x.category===cat));
+  inventory.innerHTML=arr.map(x=>`<button class="inv" type="button" data-inventory-id="${WLP.esc(x.id)}">
+    ${x.image_url?`<img loading="lazy" src="${WLP.esc(x.image_url)}" alt="">`:'<span class="no-photo">No photo</span>'}
+    <strong>${WLP.esc(x.name)}</strong><small>${WLP.esc(inventoryInfo(x))}</small></button>`).join('')||'<p class="muted">No inventory matches.</p>';
+}
+inventory.onclick=e=>{
+  const btn=e.target.closest('[data-inventory-id]');
+  if(btn)addInv(btn.dataset.inventoryId);
+};
+function replaceMissingPhoto(e){
+  if(e.target.tagName!=='IMG')return;
+  const fallback=document.createElement('span');
+  fallback.className='no-photo';
+  fallback.textContent=e.target.dataset.category||'No photo';
+  e.target.replaceWith(fallback);
+}
+inventory.addEventListener('error',replaceMissingPhoto,true);
+board.addEventListener('error',replaceMissingPhoto,true);
+function linkStatus(x){
+  if(!x.inventory_item_id)return '';
+  if(!x.auto_reserve)return 'Link only';
+  if(x.status!=='approved')return 'Reserve on approval';
+  const held=model.reservations.some(r=>r.inventory_item_id===x.inventory_item_id&&Number(r.design_quantity)>0&&r.design_item_ids?.includes(x.id));
+  return held?'Reserved':'Check reservation';
+}
 function boardClass(){return model.board?.background&&model.board.background!=='paper'?' bg-'+model.board.background:''}
-function renderBoard(){board.className='board'+boardClass();board.style.height=(model.board?.canvas_height||820)+'px';board.style.transform=`scale(${zoom})`;boardShell.style.minHeight=((model.board?.canvas_height||820)*zoom+20)+'px';const items=model.items.filter(x=>filter==='all'||x.status===filter);board.innerHTML=items.map(x=>{const sel=x.id===selected,locked=!!x.locked;return `<div class="pin ${sel?'selected':''} ${locked?'locked':''}" data-id="${x.id}" style="left:${Number(x.x)||0}%;top:${Number(x.y)||0}%;width:${Number(x.width)||26}%;height:${Number(x.height)||26}%;z-index:${Number(x.z_index??1)};transform:rotate(${Number(x.rotation)||0}deg)"><img draggable="false" src="${WLP.esc(x.image_url)}"><div class="pin-controls"><button onclick="tool(event,'rotateL','${x.id}')">↶</button><button onclick="tool(event,'rotateR','${x.id}')">↷</button><button onclick="tool(event,'front','${x.id}')">Front</button><button onclick="tool(event,'back','${x.id}')">Back</button><button onclick="tool(event,'lock','${x.id}')">${locked?'Unlock':'Lock'}</button><button onclick="tool(event,'delete','${x.id}')">×</button></div><div class="overlay"><strong>${WLP.esc(x.title||'Untitled')}</strong><small>${statusLabel(x.status||'idea')}${x.inventory_item_id?' · qty '+Number(x.requested_quantity||1):''}</small></div><div class="handle" data-resize="${x.id}"></div></div>`}).join('')||'<div style="position:absolute;inset:30px;display:grid;place-items:center;border:2px dashed #aaa;border-radius:16px;color:#777;text-align:center;padding:30px">Add inspiration images or click an inventory item to start your design board.</div>';bindBoard()}
+function renderBoard(){board.className='board'+boardClass();board.style.height=(model.board?.canvas_height||820)+'px';board.style.transform=`scale(${zoom})`;boardShell.style.minHeight=((model.board?.canvas_height||820)*zoom+20)+'px';const items=model.items.filter(x=>filter==='all'||x.status===filter);board.innerHTML=items.map(x=>{const sel=x.id===selected,locked=!!x.locked;return `<div class="pin ${sel?'selected':''} ${locked?'locked':''}" data-id="${x.id}" style="left:${Number(x.x)||0}%;top:${Number(x.y)||0}%;width:${Number(x.width)||26}%;height:${Number(x.height)||26}%;z-index:${Number(x.z_index??1)};transform:rotate(${Number(x.rotation)||0}deg)">${x.image_url?`<img draggable="false" src="${WLP.esc(x.image_url)}" data-category="${WLP.esc(x.category)}" alt="">`:`<span class="no-photo">${WLP.esc(x.category||'Inspiration')}</span>`}<div class="pin-controls"><button onclick="tool(event,'rotateL','${x.id}')">↶</button><button onclick="tool(event,'rotateR','${x.id}')">↷</button><button onclick="tool(event,'front','${x.id}')">Front</button><button onclick="tool(event,'back','${x.id}')">Back</button><button onclick="tool(event,'lock','${x.id}')">${locked?'Unlock':'Lock'}</button><button onclick="tool(event,'delete','${x.id}')">×</button></div><div class="overlay"><strong>${WLP.esc(x.title||'Untitled')}</strong><small>${statusLabel(x.status||'idea')}${x.inventory_item_id?' · Qty '+Number(x.requested_quantity||1)+' · '+linkStatus(x):''}</small></div><div class="handle" data-resize="${x.id}"></div></div>`}).join('')||'<div style="position:absolute;inset:30px;display:grid;place-items:center;border:2px dashed #aaa;border-radius:16px;color:#777;text-align:center;padding:30px">Add inspiration images or click an inventory item to start your design board.</div>';bindBoard()}
 function bindBoard(){
   board.querySelectorAll('.pin').forEach(el => {
     el.ondblclick=e=>{
       e.stopPropagation();
       const x=model.items.find(i=>i.id===el.dataset.id);
-      if(x){lightboxImg.src=x.image_url;lightbox.classList.add('open')}
+      if(x?.image_url&&el.querySelector('img')){lightboxImg.src=x.image_url;lightbox.classList.add('open')}
     };
     el.onpointerdown=e=>{
       if(gesture || e.isPrimary===false || e.button!==0 || loadedEvent!==eventSelect.value)return;
       const id=el.dataset.id, x=model.items.find(i=>i.id===id);
-      selected=id;
-      renderInspector();
+      if(selected!==id){
+        selected=id;
+        renderInspector();
+      }
       board.querySelectorAll('.pin').forEach(p=>p.classList.toggle('selected',p.dataset.id===id));
       if(e.target.tagName==='BUTTON'||x.locked)return;
       el.setPointerCapture(e.pointerId);
@@ -98,22 +193,181 @@ function bindBoard(){
 async function patch(id, changes, quiet=false){
   const x=model.items.find(i=>i.id===id);
   if(!x || loadedEvent!==eventSelect.value)return false;
-  Object.assign(x,changes);
+  // Keep draft link and approval changes in the form until the server
+  // accepts them. A stock conflict must not appear to reserve the item.
+  const details={};
+  for(const [key,value] of Object.entries(changes)){
+    if(['x','y','width','height','rotation','z_index'].includes(key))x[key]=value;
+    else details[key]=value;
+  }
   const {width,height,rotation,z_index}=x;
   eventSelect.disabled=true;
   try {
     const saved=await studioSaves.save(id,{...changes,x:x.x,y:x.y,width,height,rotation,z_index});
-    if(!quiet && !studioSaves.busy && !studioSaves.unsaved)await load();
+    if(saved){
+      Object.assign(x,details);
+      clearWorkspaceCache();
+    }
+    if(saved && !quiet && !studioSaves.busy && !studioSaves.unsaved)await load();
     return saved;
   } finally {
     if(!studioSaves.busy)eventSelect.disabled=false;
   }
 }
 async function tool(e,kind,id){e.stopPropagation();const x=model.items.find(i=>i.id===id);if(kind==='rotateL')return patch(id,{rotation:(Number(x.rotation)||0)-15});if(kind==='rotateR')return patch(id,{rotation:(Number(x.rotation)||0)+15});if(kind==='front')return patch(id,{z_index:zmax()+1});if(kind==='back')return patch(id,{z_index:zmin()-1});if(kind==='lock')return patch(id,{locked:!x.locked});if(kind==='delete'){if(confirm('Remove this inspiration item?')){await WLP.api(`inspiration?event_id=${encodeURIComponent(eventSelect.value)}&id=${encodeURIComponent(id)}`,{method:'DELETE'});selected=null;load()}}}
-async function addInv(id){const x=model.inventory.find(i=>i.id===id);const pos=nextPos();await WLP.api('inspiration?event_id='+encodeURIComponent(eventSelect.value),{method:'POST',body:JSON.stringify({inventory_item_id:id,image_url:x.image_url,title:x.name,category:x.category||'overall',requested_quantity:1,z_index:zmax()+1,...pos})});load()}
+function clearWorkspaceCache(){
+  try{sessionStorage.removeItem('sage_event_workspace_'+loadedEvent+'_v2')}catch{}
+}
+function addInv(id){
+  const item=model.inventory.find(i=>i.id===id);
+  if(!item||loadedEvent!==eventSelect.value)return;
+  addInventoryForm.reset();
+  addInventoryTitle.textContent=item.name;
+  addInventoryInfo.textContent=inventoryInfo(item);
+  addInventoryError.textContent='';
+  addInventoryForm.dataset.itemId=id;
+  addInventoryDialog.showModal();
+}
+cancelInventory.onclick=()=>addInventoryDialog.close();
+addInventoryDialog.oncancel=e=>{if(submitInventory.disabled)e.preventDefault()};
+addInventoryForm.onsubmit=async e=>{
+  e.preventDefault();
+  const item=model.inventory.find(i=>i.id===addInventoryForm.dataset.itemId);
+  if(!item||loadedEvent!==eventSelect.value||submitInventory.disabled)return;
+  submitInventory.disabled=cancelInventory.disabled=true;
+  addInventoryError.textContent='';
+  try{
+    const result=await WLP.api('inspiration?event_id='+encodeURIComponent(loadedEvent),{
+      method:'POST',body:JSON.stringify({
+        inventory_item_id:item.id,image_url:item.image_url||'',title:item.name,category:item.category||'overall',
+        status:'idea',requested_quantity:Number(addInventoryQty.value),auto_reserve:addInventoryReserve.checked,
+        z_index:zmax()+1,...nextPos()
+      })
+    });
+    if(!result.item?.id)throw Error('Could not confirm the new item. Check the board before retrying.');
+    clearWorkspaceCache();
+    selected=result.item.id;
+    filter='all';
+    addInventoryDialog.close();
+    await load();
+    showSelectedPin();
+  }catch(err){
+    if(addInventoryDialog.open)addInventoryError.textContent=err.message;
+    else saveState.textContent='Item added. Reload to refresh this board.';
+  }finally{
+    submitInventory.disabled=cancelInventory.disabled=false;
+  }
+};
 function nextPos(){const n=model.items.length;return{x:5+(n*7)%62,y:6+(n*9)%55,width:24,height:26,rotation:((n%5)-2)*2}}
 async function uploadFile(file){if(!file)return;if(file.size>6*1024*1024)return alert('Maximum image size is 6 MB.');saveState.textContent='Uploading image…';try{const u=`inspiration-upload?event_id=${encodeURIComponent(eventSelect.value)}&name=${encodeURIComponent(file.name)}`;const r=await fetch('/.netlify/functions/'+u,{method:'POST',headers:{'content-type':file.type},credentials:'same-origin',body:file}),j=await r.json();if(!r.ok)throw new Error(j.error||'Upload failed');const pos=nextPos();await WLP.api('inspiration?event_id='+encodeURIComponent(eventSelect.value),{method:'POST',body:JSON.stringify({image_url:j.url,title:file.name.replace(/\.[^.]+$/,''),z_index:zmax()+1,...pos})});await load()}catch(e){alert(e.message)}finally{studioSaves.updateStatus()}}
-function renderInspector(){const x=model.items.find(i=>i.id===selected);if(!x){inspector.className='inspector-empty';inspector.innerHTML='Select an image on the board to edit its design details.';return}inspector.className='';const inv=model.inventory.find(i=>i.id===x.inventory_item_id);inspector.innerHTML=`<div class="field"><label>Title</label><input id="iTitle" value="${WLP.esc(x.title||'')}"></div><div class="split"><div class="field"><label>Category</label><select id="iCategory">${['overall','ceremony','reception','florals','tablescape','lighting','cake','colors','signage','other'].map(c=>`<option ${x.category===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="field"><label>Status</label><select id="iStatus">${['idea','shortlisted','approved','rejected'].map(s=>`<option value="${s}" ${x.status===s?'selected':''}>${statusLabel(s)}</option>`).join('')}</select></div></div>${inv?`<div class="notice"><strong>${WLP.esc(inv.name)}</strong><br><small>${Number(inv.quantity||0)} owned · ${WLP.esc(inv.storage_location||'Location not set')}</small><div class="field" style="margin-top:8px"><label>Quantity needed</label><input id="iQty" type="number" min="1" max="${Number(inv.quantity||999)}" value="${Number(x.requested_quantity||1)}"></div></div>`:''}<div class="field"><label>Planner notes</label><textarea id="iNotes">${WLP.esc(x.notes||'')}</textarea></div><div class="field"><label>Client feedback</label><textarea id="iClientNote" disabled>${WLP.esc(x.client_note||'')}</textarea></div><label style="display:flex;gap:8px;align-items:center"><input id="iVisible" type="checkbox" style="width:auto" ${x.is_client_visible?'checked':''}> Visible in client portal</label><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="iLocked" type="checkbox" style="width:auto" ${x.locked?'checked':''}> Lock position</label><div class="split"><div class="field"><label>Rotation</label><input id="iRotation" type="number" value="${Number(x.rotation||0)}"></div><div class="field"><label>Layer</label><input id="iLayer" type="number" value="${Number(x.z_index??1)}"></div></div><button class="btn primary" id="saveInspector" style="width:100%">Save Design Item</button>`;saveInspector.onclick=()=>patch(x.id,{title:iTitle.value,category:iCategory.value,status:iStatus.value,requested_quantity:document.getElementById('iQty')?Number(iQty.value):Number(x.requested_quantity||1),notes:iNotes.value,is_client_visible:iVisible.checked,locked:iLocked.checked,rotation:Number(iRotation.value),z_index:Number(iLayer.value)})}
+function renderInspector(){
+  const x=model.items.find(i=>i.id===selected);
+  if(!x){
+    inspector.className='inspector-empty';
+    inspector.textContent='Select a board item to edit its details or link inventory.';
+    return;
+  }
+  inspector.className='';
+  const categories=['overall','ceremony','reception','florals','tablescape','lighting','cake','colors','signage','other'];
+  if(x.category&&!categories.includes(x.category))categories.push(x.category);
+  inspector.innerHTML=`
+    <div class="field"><label for="iTitle">Title</label><input id="iTitle" value="${WLP.esc(x.title||'')}"></div>
+    <div class="split">
+      <div class="field"><label for="iCategory">Category</label><select id="iCategory">${categories.map(c=>`<option ${x.category===c?'selected':''}>${WLP.esc(c)}</option>`).join('')}</select></div>
+      <div class="field"><label for="iStatus">Status</label><select id="iStatus">${['idea','shortlisted','approved','rejected'].map(s=>`<option value="${s}" ${x.status===s?'selected':''}>${statusLabel(s)}</option>`).join('')}</select></div>
+    </div>
+    <div class="inventory-link">
+      <div class="field">
+        <label for="iInventorySearch">Link inventory</label>
+        <input id="iInventorySearch" type="search" placeholder="Search inventory" aria-description="Search by name, SKU, category or storage location">
+        <select id="iInventory" aria-label="Linked inventory item"></select>
+        <small id="iInventoryMatches" aria-live="polite"></small>
+      </div>
+      <div id="iInventoryInfo" class="inventory-info"></div>
+      <div id="iInventorySettings">
+        <div class="field"><label for="iQty">Quantity needed</label><input id="iQty" type="number" required min="1" step="1"></div>
+        <label class="reserve-choice"><input id="iReserve" type="checkbox"> Reserve when approved</label>
+      </div>
+      <div id="iReservationInfo" class="inventory-info" aria-live="polite"></div>
+    </div>
+    <div class="field"><label for="iNotes">Planner notes</label><textarea id="iNotes">${WLP.esc(x.notes||'')}</textarea></div>
+    <div class="field"><label for="iClientNote">Client feedback</label><textarea id="iClientNote" disabled>${WLP.esc(x.client_note||'')}</textarea></div>
+    <label style="display:flex;gap:8px;align-items:center"><input id="iVisible" type="checkbox" ${x.is_client_visible?'checked':''}> Visible in client portal</label>
+    <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="iLocked" type="checkbox" ${x.locked?'checked':''}> Lock position</label>
+    <div class="split">
+      <div class="field"><label for="iRotation">Rotation</label><input id="iRotation" type="number" value="${Number(x.rotation||0)}"></div>
+      <div class="field"><label for="iLayer">Layer</label><input id="iLayer" type="number" value="${Number(x.z_index??1)}"></div>
+    </div>
+    <button class="btn primary" id="saveInspector" style="width:100%">Save Design Item</button>`;
+
+  const originalId=x.inventory_item_id||'';
+  function listInventory(id){
+    const q=iInventorySearch.value.trim().toLowerCase();
+    // Keep the selected item even if the search excludes it. Searching alone
+    // must never unlink an image or change the reservation setting.
+    const matches=model.inventory.filter(i=>inventoryMatches(i,q));
+    const rows=matches.slice();
+    const current=model.inventory.find(i=>i.id===id);
+    if(current&&!rows.includes(current))rows.unshift(current);
+    iInventoryMatches.textContent=q?(matches.length===1?'1 matching item':matches.length+' matching items'):'';
+    const unavailable=id&&!rows.some(i=>i.id===id);
+    iInventory.innerHTML='<option value="">No inventory link</option>'+
+      (unavailable?`<option value="${WLP.esc(id)}">Current item unavailable</option>`:'')+
+      rows.map(i=>`<option value="${WLP.esc(i.id)}">${WLP.esc([i.name,i.sku,i.category].filter(Boolean).join(' · '))}</option>`).join('')+
+      (matches.length?'':'<option disabled>No matches</option>');
+    iInventory.value=id;
+  }
+  function describeReservation(){
+    const id=iInventory.value;
+    const linked=!!id;
+    const approved=iStatus.value==='approved';
+    const wasReserved=linkStatus(x)==='Reserved';
+    let text='';
+    if(wasReserved&&(originalId!==id||!iReserve.checked||!approved))text='Saving releases this item’s previous board reservation. ';
+    if(linked){
+      if(!iReserve.checked)text+='Link only. Approval leaves stock unchanged.';
+      else if(!approved)text+='Stock is reserved only on approval, subject to availability.';
+      else if(wasReserved&&id===originalId&&Number(iQty.value)===Number(x.requested_quantity))text+=x.requested_quantity+' reserved for this board item.';
+      else text+='Saving reserves this quantity now, subject to availability.';
+    }else if(!text)text=originalId?'Saving removes the link and keeps the board item.':'Choose an item to link it without changing the image.';
+    iReservationInfo.textContent=text;
+  }
+  function showSelection(){
+    const id=iInventory.value;
+    const item=model.inventory.find(i=>i.id===id);
+    const original=id&&id===originalId;
+    iInventoryInfo.textContent=item?item.name+' · '+inventoryInfo(item):id?'This item is unavailable. Keep, replace or clear the link.':'';
+    iInventorySettings.hidden=!item;
+    iQty.value=original?Number(x.requested_quantity||1):1;
+    iReserve.checked=!!original&&x.auto_reserve===true;
+    describeReservation();
+  }
+  listInventory(originalId);
+  showSelection();
+  iInventorySearch.oninput=()=>listInventory(iInventory.value);
+  iInventory.onchange=showSelection;
+  iReserve.onchange=iStatus.onchange=iQty.oninput=describeReservation;
+  saveInspector.onclick=async e=>{
+    const id=iInventory.value;
+    const changed=id!==originalId;
+    const controlsVisible=!iInventorySettings.hidden;
+    if(controlsVisible&&!iQty.reportValidity())return;
+    const changes={
+      title:iTitle.value,category:iCategory.value,status:iStatus.value,notes:iNotes.value,
+      is_client_visible:iVisible.checked,locked:iLocked.checked,
+      rotation:Number(iRotation.value),z_index:Number(iLayer.value)
+    };
+    if(changed)changes.inventory_item_id=id||null;
+    if(changed||controlsVisible){
+      changes.requested_quantity=id?Number(iQty.value):1;
+      changes.auto_reserve=!!id&&iReserve.checked;
+    }
+    const button=e.currentTarget;
+    button.disabled=true;
+    try{await patch(x.id,changes)}
+    finally{button.disabled=false}
+  };
+}
 let boardSaveChain=Promise.resolve();
 function boardSettingEls(){return{title:document.getElementById('bTitle'),background:document.getElementById('bBg'),height:document.getElementById('bHeight'),notes:document.getElementById('bNotes'),clientArrange:document.getElementById('bClientArrange'),save:document.getElementById('saveBoard'),status:document.getElementById('boardSaveStatus')}}
 function previewBoardSettings(){const e=boardSettingEls();if(!e.background||!e.height)return;const h=Math.max(520,Math.min(1800,Number(e.height.value)||820));const bg=['paper','grid','white','dark'].includes(e.background.value)?e.background.value:'paper';model.board={...(model.board||{}),background:bg,canvas_height:h,title:e.title?.value||'Event Design Board',board_notes:e.notes?.value||'',client_can_arrange:!!e.clientArrange?.checked};renderBoard()}

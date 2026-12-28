@@ -81,10 +81,14 @@ window.CSInstallApp=async()=>{if(!csInstallPrompt)return false;csInstallPrompt.p
     '/referrals.html':'financials','/commerce.html':'financials','/instant-book.html':'financials','/decor-rentals.html':'inventory-reservations','/purchasing.html':'inventory-reservations','/partner-portal.html':'vendors','/partner-access.html':'vendors'
   };
   function addHelp(){
-    if(location.pathname==='/knowledge-base.html'||location.pathname==='/getting-started.html') return;
+    // Public invitations and account pages must not gain planner navigation.
+    const route=location.pathname.split('/').pop().replace(/\.html$/i,'');
+    if(!route||/-public$|^client-|^guest-photo-/.test(route)||['index','pricing','login','register','activate','change-password','reset-password','forgot-password','license-expired','platform-login','checkout-success','knowledge-base','getting-started','instant-book','decor-rentals','portal','my-events','ticket','pay-invoice','staff-invite','partner-portal'].includes(route))return;
     const id=pageHelp[location.pathname]||'getting-started';
     const href='/knowledge-base.html?article='+encodeURIComponent(id);
-    if(document.querySelector('[data-context-help]')) return;
+    // Keep the existing dashboard Help action and keep planner links off shared pages.
+    if(document.querySelector('[data-context-help],header a[href="/knowledge-base.html"],header a[href^="/knowledge-base.html?"]'))return;
+    if(/\/(?:[^/]+-public|client-[^/]+|guest-photo-[^/]+|portal|my-events|ticket|instant-book|decor-rentals|pay-invoice|staff-invite|partner-portal|index|pricing|register|login|activate|checkout-success|platform-login|change-password|forgot-password|reset-password|license-expired|terms|privacy|eula)\.html$/i.test(location.pathname)||location.pathname==='/')return;
     const a=document.createElement('a');a.href=href;a.className='btn';a.dataset.contextHelp='1';a.textContent='? Help';a.title='Help for this page';
     const actions=document.querySelector('.top-actions,.cs-luxury-header-actions');
     if(actions){actions.insertBefore(a,actions.firstChild);return;}
@@ -98,6 +102,8 @@ window.CSInstallApp=async()=>{if(!csInstallPrompt)return false;csInstallPrompt.p
 // v0.32 planner-wide white-label branding. Product/auth/platform-owner pages opt out.
 (()=>{
   const excluded=new Set(['/index.html','/pricing.html','/register.html','/login.html','/activate.html','/platform-admin.html','/platform-login.html','/privacy.html','/terms.html','/eula.html']);
-  const run=()=>{if(!excluded.has(location.pathname)&&window.CSBrand?.loadPlanner)CSBrand.loadPlanner()};
+  // Client pages use the brand from the invitation, even if the browser has a planner session.
+  const publicPage=/\/(?:[^/]+-public|client-[^/]+|guest-photo-[^/]+|portal|my-events|ticket|instant-book|decor-rentals|pay-invoice|staff-invite|partner-portal|checkout-success|change-password|forgot-password|reset-password|license-expired|login|register|activate|pricing|index|platform-login|platform-admin|privacy|terms|eula)(?:\.html)?$/i.test(location.pathname);
+  const run=()=>{if(!publicPage&&!excluded.has(location.pathname)&&window.CSBrand?.loadPlanner)CSBrand.loadPlanner()};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 })();

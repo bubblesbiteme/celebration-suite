@@ -32,7 +32,7 @@
     if(!t||/no .*yet|no .*matches|no .*reserved|nothing/i.test(t)){
       el.classList.add('cs-smart-empty');
       const page=document.body.dataset.page;
-      const copy={inventory:['Your inventory will live here','Add an item or use Bulk Upload to bring in a whole list at once.'],'event-inventory':['Nothing is packed yet','Add items from inventory, or approve them on the Design Board and they will appear here automatically.'],financials:['No invoices yet','Create the first invoice when you are ready to collect a deposit or payment.'],guests:['No guests yet','Add one guest, import a list, or share your RSVP link.'],communications:['No messages yet','Choose a client or lead and send the first message.']}[page];
+      const copy={inventory:['Your inventory will live here','Add an item or use Bulk Upload to bring in a whole list at once.'],'event-inventory':['No items reserved yet','Reserve items here or enable automatic reservation for individual inspiration board items. Those items are reserved on approval.'],financials:['No invoices yet','Create the first invoice when you are ready to collect a deposit or payment.'],guests:['No guests yet','Add one guest, import a list, or share your RSVP link.'],communications:['No messages yet','Choose a client or lead and send the first message.']}[page];
       if(copy)el.innerHTML=`<div class="cs-empty-icon">✦</div><b>${copy[0]}</b><small>${copy[1]}</small>`;
     }
   });
@@ -46,7 +46,7 @@
     financials:[['+','Create invoice','Charge a deposit or balance',"document.querySelector('.top-actions .btn.primary')?.click()"],['✓','Record payment','Keep balances accurate','void 0'],['!','See overdue','Find payments that need follow-up','void 0']],
     guests:[['+','Add guests','Add one person or household','void 0'],['⇧','Import list','Bring in a CSV guest list','void 0'],['▣','RSVP QR','Print or share your RSVP code','void 0'],['✓','Check in','Scan guests at the door',"location='/guest-checkin.html'+location.search"]],
     floorplan:[['○','Round table','Place a guest table','void 0'],['▭','Long table','Place a banquet table','void 0'],['♟','Chair','Add seating','void 0'],['⌂','Venue plan','Upload the room layout','void 0']],
-    inspiration:[['+','Add picture','Upload an inspiration photo','void 0'],['◫','Use inventory','Place items you already own','void 0'],['✓','Get approval','Share choices with the client','void 0']]
+    inspiration:[['+','Add picture','Upload an inspiration photo','void 0'],['◫','Use inventory','Place items you already own',"document.getElementById('masterInventoryBtn')?.click()"],['✓','Get approval','Share choices with the client','void 0']]
   };
   const actions=actionMaps[document.body.dataset.page];
   if(main&&actions&&!main.querySelector('.cs-start-actions')){

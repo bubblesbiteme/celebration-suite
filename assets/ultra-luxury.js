@@ -234,6 +234,11 @@
     refineDock();
     mountModeControl();
     mountCommandPalette();
+    if(!doc.querySelector('script[src="/assets/site-frame.js"]')){
+      const frame=doc.createElement('script');
+      frame.src='/assets/site-frame.js';
+      doc.head.appendChild(frame);
+    }
     doc.querySelectorAll('h1,h2').forEach((h)=>{if(!h.title)h.title=h.textContent.trim()});
     let dockRefreshQueued=false;
     const observer=new MutationObserver((records)=>{

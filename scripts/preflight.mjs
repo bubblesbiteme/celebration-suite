@@ -198,7 +198,9 @@ check('design studio supports rotation',read('inspiration.html').includes("'rota
 check('design studio supports two dimensional resizing',/if\s*\(resize\)\s*\{[^}]*item\.width\s*=[^;]*start\.width\s*\+\s*dx[^}]*item\.height\s*=[^;]*start\.height\s*\+\s*dy/.test(read('inspiration.html')));
 check('design studio supports layer controls',read('inspiration.html').includes("'front'")&&read('inspiration.html').includes("'back'"));
 check('design studio uses inventory gallery',read('inspiration.html').includes('Master Inventory')&&read('netlify/functions/inspiration.mjs').includes('tenant_inventory_items'));
-check('approved designs reconcile inventory',read('netlify/functions/inspiration.mjs').includes('reconcileDesignReservation'));
+const reservationMigration='supabase/migrations/0036_OPTIONAL_BOARD_RESERVATIONS.sql';
+const boardReservationSql=exists(reservationMigration)?read(reservationMigration):'';
+check('approved designs reserve inventory only when opted in',boardReservationSql.includes('cs_board_reservation')&&boardReservationSql.includes('auto_reserve')&&read('netlify/functions/inspiration.mjs').includes('auto_reserve'));
 check('manual and design reservation quantities split',m14.includes('manual_quantity')&&m14.includes('design_quantity'));
 check('client portal receives inspiration board',read('netlify/functions/client-data.mjs').includes('tenant_inspiration_items')&&read('portal.html').includes("['inspiration','Inspiration Board']"));
 check('client can leave design feedback',read('portal.html').includes('data-feedback')&&read('portal.html').includes("api('review-design'")&&read('netlify/functions/client-data.mjs').includes("action==='review-design'"));
@@ -285,8 +287,8 @@ check('bulk photo matching exists',read('inventory.html').includes('Match & uplo
 check('inventory photo upload syncs primary image',read('netlify/functions/inventory-image-upload.mjs').includes('image_url:url')&&read('netlify/functions/inventory-image-upload.mjs').includes('tenant_inventory_images'));
 check('inventory QR labels are 2x2',read('inventory.html').includes('width:2in;height:2in')&&read('inventory.html').includes('QR label'));
 check('inventory QR phone lookup matches original flow',read('inventory-scan.html').includes('STORAGE LOCATION')&&read('inventory-scan.html').includes('action=lookup&code='));
-check('design reservation stores source design ids',read('netlify/functions/inspiration.mjs').includes('design_item_ids:designIds')&&read('netlify/functions/client-portal.mjs').includes('design_item_ids:designIds'));
-check('event inventory separates manual and approved design',read('event-inventory.html').includes('Approved Design')&&read('event-inventory.html').includes('manual_quantity'));
+check('design reservation stores source design ids',boardReservationSql.includes('design_item_ids'));
+check('event inventory separates manual and approved design',read('event-inventory.html').includes('board_quantity')&&read('event-inventory.html').includes('design_quantity')&&read('event-inventory.html').includes('manual_quantity'));
 check('account export includes inventory media and import batches',read('netlify/functions/account-export.mjs').includes('tenant_inventory_images')&&read('netlify/functions/account-export.mjs').includes('tenant_inventory_import_batches'));
 
 
@@ -328,7 +330,7 @@ check('export includes vendor operations',read('netlify/functions/account-export
 
 
 check('v0.23 migration exists',exists('supabase/migrations/0021_ORIGINAL_CORE_WORKFLOW_CLONE.sql'));
-check('v0.23 inventory add form is inline',read('inventory.html').includes('Add inventory item')&&read('inventory.html').includes('Automatically reserve from floor plan'));
+check('inventory editor supports floor plan reservations',read('inventory.html').includes('Add inventory item')&&read('inventory.html').includes('Automatically reserve from floor plan'));
 check('v0.23 inventory save creates QR-ready record',read('netlify/functions/inventory.mjs').includes('autoSku')&&read('netlify/functions/inventory.mjs').includes('qr_code:qrcode'));
 check('v0.23 floorplan syncs linked inventory',exists('netlify/functions/floorplan-inventory-sync.mjs')&&read('floorplan.html').includes('floorplan-inventory-sync'));
 check('v0.23 floorplan matches original save/share model',read('floorplan.html').includes('Save + Share')&&read('floorplan.html').includes('Print / PDF')&&read('floorplan.html').includes('Measure distance'));

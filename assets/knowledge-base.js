@@ -49,8 +49,8 @@ window.CSKnowledgeBase = [
   {
     id:'design-studio', category:'Design', title:'Inspiration & Design Studio', summary:'Build a visual design board with uploaded images and inventory-backed items.',
     pages:['/inspiration.html'], keywords:['inspiration','design','board','mood board','inspo'],
-    steps:['Open the event and choose Inspiration/Design.','Upload an inspiration image or paste an image URL.','Add a title and notes if helpful.','Choose Use Inventory or Master Inventory to add owned items through the event-specific inventory picker.','Drag items around the board, resize, rotate and change layers.','Shortlist design options as the concept develops.','Share the board with the client for approval when ready.'],
-    tips:['Inventory-backed board items carry their photo and requested quantity.','Adding an inventory item to the board does not reserve it until the approval/reservation workflow requires it.']
+    steps:['Open the event and choose Inspiration/Design.','Upload an inspiration image or paste an image URL.','Add a title and notes if helpful.','Choose Add from inventory on the event board or Master Inventory in the Design Studio.','Drag items around the board, resize, rotate and change layers.','Shortlist design options as the concept develops.','Share the board with the client for approval when ready.'],
+    tips:['Choose Manage inventory links below the board heading to link an existing idea or update a quantity.','Links are visual by default. To hold stock, select Reserve when approved. For an approved idea the hold starts when you save.']
   },
   {
     id:'design-board-settings', category:'Design', title:'Design Board Settings', summary:'Change the board title, background, canvas size and client editing behavior.',
@@ -58,9 +58,9 @@ window.CSKnowledgeBase = [
     steps:['Open the Design Studio.','Choose Board Settings.','Change the board title.','Choose the background style.','Adjust canvas height as needed.','Add board-level notes.','Enable or disable client rearranging if the event allows it.','Save and refresh once to confirm the settings persisted.']
   },
   {
-    id:'inventory-picker-design', category:'Design', title:'Add Master Inventory to a Design Board', summary:'Choose owned inventory with photos and quantities and add it directly to the event board.',
+    id:'inventory-picker-design', category:'Design', title:'Add Master Inventory to a Design Board', summary:'Add any active inventory item to an event board, even without a photo.',
     pages:['/inventory-design-picker.html','/inspiration.html'], keywords:['master inventory','design picker','quantity','photo'],
-    steps:['From the Design Studio choose Master Inventory or Use Inventory.','Search or browse the inventory picker.','Review the item photo, SKU, owned quantity and storage location.','Enter the quantity you want represented on the board.','Choose Add to Board.','You are returned to the same event/design workflow with the inventory-linked item added.']
+    steps:['From the Design Studio choose Master Inventory or Use Inventory.','Search by name, category, SKU or storage location.','Enter the quantity you want represented on the board.','Leave Reserve when approved off for a visual link. Turn it on to hold stock once approved.','Choose Add to board. To stop holding stock, edit the link and clear the checkbox. Manual and floor plan reservations stay in place.']
   },
   {
     id:'floor-plan', category:'Design', title:'Floor Plan Maker', summary:'Create room layouts using tables, chairs, décor, production objects and owned inventory.',
