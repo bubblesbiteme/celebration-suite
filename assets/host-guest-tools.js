@@ -22,9 +22,12 @@
     const url=new URL(location.href);
     url.searchParams.set('event_id',event.id);
     history.replaceState({},'',url);
-    const back=document.querySelector('.topbar a[href="/app.html"]');
-    back.href=CSSingleEvent.eventUrl(event.id);
-    back.textContent='← My event';
+    // A deployment can rewrite dashboard URLs. Navigation must never block the tool.
+    const back=document.querySelector('[data-host-back]');
+    if(back){
+      back.href=CSSingleEvent.eventUrl(event.id);
+      back.textContent='← My event';
+    }
     const name=document.querySelector('#biz');
     name.closest('.brand').classList.add('product-brand');
     name.textContent=event.title || 'My event';

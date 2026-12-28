@@ -102,7 +102,7 @@ html[data-cs-single-event=true] .host-tool #publicUrl {font-size:.9rem;min-width
   html[data-cs-single-event=true] .host-tool[data-gallery-view=qr] #refreshBtn {display:none!important}
 }
 </style>
-</head><body class="host-tool"><header class="topbar"><div class="brand"><div class="brand-title" id="biz">Guest Photo Gallery</div><small>QR uploads, moderation and client keepsakes</small></div><div class="top-actions"><a class="btn" href="/app.html">← Dashboard</a><a class="btn guestLink" href="/guests.html">Guest Management</a><button class="btn primary" id="refreshBtn">Refresh</button></div></header><main class="page">
+</head><body class="host-tool"><header class="topbar"><div class="brand"><div class="brand-title" id="biz">Guest Photo Gallery</div><small>QR uploads, moderation and client keepsakes</small></div><div class="top-actions"><a class="btn" data-host-back href="/app.html">← Dashboard</a><a class="btn guestLink" href="/guests.html">Guest Management</a><button class="btn primary" id="refreshBtn">Refresh</button></div></header><main class="page">
   <div class="page-head">
     <div>
       <div class="eyebrow">Guest Photo Management</div>
@@ -237,7 +237,7 @@ async function refresh(){
   const id=eventSel.value;
   if(!id)return;
   const compact=single&&view!=='photos';
-  const details=await WLP.api('guest-photo-gallery?event_id='+encodeURIComponent(id)+(compact?'&qr_only=1':''));
+  const details=await WLP.api('guest-photo-gallery?event_id='+encodeURIComponent(id)+(compact?'&qr_only=1':''),{cache:'no-store'});
   if(compact&&view==='photos')return refresh();
   if(!single){
     const summary=await WLP.api('guest-photo-gallery');
@@ -327,15 +327,17 @@ document.querySelectorAll('[data-detail-tab]').forEach(btn=>btn.onclick=async()=
     x.setAttribute('aria-pressed',String(x===btn));
   });
   document.querySelectorAll('[data-detail-panel]').forEach(x=>x.classList.toggle('active',x.dataset.detailPanel===view));
-  if(single&&view==='photos'&&data&&!Array.isArray(data.photos)&&!loading){
+  if(single&&view==='photos'&&data&&!loading){
+    const current=data;
     gallery.textContent='Loading guest photos…';
     loading=true;
     try{
-      // Opening the photos tab should leave edits in Settings intact.
-      const details=await WLP.api('guest-photo-gallery?event_id='+encodeURIComponent(eventSel.value));
+      // Guests may have uploaded more photos since the last visit. Keep unsaved settings intact.
+      const details=await WLP.api('guest-photo-gallery?event_id='+encodeURIComponent(eventSel.value),{cache:'no-store'});
+      if(data!==current)return;
       data.photos=details.photos||[];
       renderPhotos();
-    }catch{gallery.textContent='Could not load photos. Choose Refresh to retry.'}
+    }catch{if(data===current)gallery.textContent='Could not load photos. Choose Refresh to retry.'}
     finally{loading=false}
   }
 });

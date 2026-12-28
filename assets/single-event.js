@@ -25,6 +25,7 @@
       invitations:'/guests.html'+query+'#invitations',
       guests:'/guests.html'+query,
       photos:'/guest-photos.html'+query+'#qr',
+      album:'/guest-photos.html'+query+'#photos',
       day:'/event-day.html'+query
     };
   }
@@ -106,7 +107,10 @@
         <div><h2>Guest photo QR</h2>
           <p role="status" data-qr-status>Loading your photo code…</p>
           <div data-qr-actions></div>
-          <a href="${links.photos}">Open gallery &amp; print sign →</a>
+          <div class="event-photo-links">
+            <a href="${links.album}">View guest photos</a>
+            <a href="${links.photos}">QR code &amp; print sign</a>
+          </div>
         </div>
       </div>`:''}
     </div>`;

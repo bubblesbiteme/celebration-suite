@@ -19,6 +19,8 @@
 .event-photo h2{font:600 26px/1.2 Georgia,serif!important;margin:0!important}
 .event-photo p{font-size:14px;line-height:1.5;margin:6px 0 12px;color:#40544a}
 .event-photo a{font-size:14px;color:#284937!important;text-decoration:underline;text-underline-offset:3px}
+.event-photo-links{display:flex;flex-wrap:wrap;gap:0 20px}
+.event-photo-links a{display:inline-flex;align-items:center;min-height:44px}
 .event-photo [data-qr-actions]{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
 .event-photo [data-qr-actions] button{
   background:white!important;border:1px solid #b9c8b8!important;color:#244131!important;cursor:pointer;
@@ -36,7 +38,7 @@
 @media(max-width:660px){
   .event-photo{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:14px;gap:10px}
   .event-photo [data-qr-image]{width:min(186px,100%)}
-  .event-photo [data-qr-actions]{justify-content:center}
+  .event-photo [data-qr-actions],.event-photo-links{justify-content:center}
   .event-shortcuts{gap:5px}
   .event-shortcuts a,.event-shortcuts button{flex-direction:column;font-size:13px!important;gap:5px;padding:10px 4px!important}
   .event-photo h2{font-size:23px!important}
