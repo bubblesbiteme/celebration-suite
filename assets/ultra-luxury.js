@@ -103,6 +103,7 @@
   ]);
 
   function setMode(mode){
+    if(root.dataset.csSingleEvent==='true')return;
     mode=mode==='diy'?'diy':'professional';
     localStorage.setItem('celebration_suite_experience_mode',mode);
     root.dataset.csAudience=mode;
@@ -131,7 +132,7 @@
 
   const modePages=new Set(['app.html','planner-dashboard.html','event-workspace.html']);
   function mountModeControl(){
-    if(!modePages.has(page) || doc.querySelector('.cs-luxury-mode-wrap')) return;
+    if(root.dataset.csSingleEvent==='true'||!modePages.has(page) || doc.querySelector('.cs-luxury-mode-wrap')) return;
     const bar=actionHost();
     if(!bar) return;
     let mode=localStorage.getItem('celebration_suite_experience_mode')||'professional';
@@ -169,7 +170,7 @@
   ];
 
   function mountCommandPalette(){
-    if(!plannerPages.has(page) || doc.querySelector('.cs-command-backdrop')) return;
+    if(root.dataset.csSingleEvent==='true'||!plannerPages.has(page) || doc.querySelector('.cs-command-backdrop')) return;
     const bar=actionHost();
     const trigger=doc.createElement('button');
     trigger.type='button';trigger.className='btn ghost cs-command-trigger';
@@ -211,12 +212,13 @@
       if(item.action){item.action();return}
       location.href=item.event?withEvent(item.href):item.href;
     };
-    const open=()=>{overlay.hidden=false;selected=0;input.value='';render();setTimeout(()=>input.focus(),0)};
+    const open=()=>{if(root.dataset.csSingleEvent==='true')return;overlay.hidden=false;selected=0;input.value='';render();setTimeout(()=>input.focus(),0)};
     const close=()=>{overlay.hidden=true;trigger.focus({preventScroll:true})};
     trigger.addEventListener('click',open);
     overlay.addEventListener('click',(e)=>{if(e.target===overlay)close()});
     input.addEventListener('input',()=>{selected=0;render()});
     doc.addEventListener('keydown',(e)=>{
+      if(root.dataset.csSingleEvent==='true')return;
       if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();overlay.hidden?open():close();return}
       if(overlay.hidden)return;
       const list=overlay._filtered||[];

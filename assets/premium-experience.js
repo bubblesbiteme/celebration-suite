@@ -89,6 +89,7 @@
   }
 
   function updateMode(next) {
+    if(root.dataset.csSingleEvent==='true')return;
     mode = next === 'diy' ? 'diy' : 'professional';
     localStorage.setItem(modeKey, mode);
     root.dataset.csAudience = mode;
@@ -101,7 +102,7 @@
   }
 
   function mountExperienceSwitcher() {
-    if (!plannerPages.has(page) || document.querySelector('.cs-experience-switcher')) return;
+    if (root.dataset.csSingleEvent==='true' || !plannerPages.has(page) || document.querySelector('.cs-experience-switcher')) return;
     const host = document.querySelector('[data-cs-experience-mount], main, .main, .content, body');
     if (!host) return;
     const box = document.createElement('section');
@@ -120,7 +121,24 @@
     updateMode(mode);
   }
 
+  function applySingleNavigation(boot) {
+    if(!boot?.license_active||boot.license?.plan_type!=='single_event')return;
+    root.dataset.csSingleEvent='true';
+    if(!document.querySelector('link[href="/assets/single-event.css"]')){
+      const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/single-event.css';document.head.append(css);
+    }
+    const business=new Set([...professionalTargets,'crm.html','leads-admin.html','proposals.html','team.html','commerce.html','communications.html','financials.html','settings.html','onboarding.html','getting-started.html']);
+    const filter=()=>document.querySelectorAll('nav a[href],.sidebar a[href],header a[href]').forEach(a=>{
+      const target=new URL(a.href,location.href).pathname.split('/').pop();
+      if(business.has(target))a.classList.add('cs-diy-business-link');
+      if(target==='app.html'&&a.closest('.cs-nav-dock')){const span=a.querySelector('span');if(span&&span.textContent!=='My event')span.textContent='My event';}
+    });
+    filter();new MutationObserver(filter).observe(document.body,{childList:true,subtree:true});
+  }
   function init() {
+    if(page!=='app.html'&&page!=='event-workspace.html'&&(plannerPages.has(page)||eventScopedPages.has(page))){
+      fetch('/.netlify/functions/bootstrap',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(applySingleNavigation).catch(()=>{});
+    }
     enhanceContextLinks();
     markProfessionalLinks();
     mountExperienceSwitcher();
