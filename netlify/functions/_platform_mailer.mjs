@@ -1,17 +1,36 @@
 const operator='Sage & Celebration Ltd.';
 const credit='Celebration Suite · by '+operator;
-const env=k=>process.env[k]||'';
+const env=k=>String(process.env[k]||'').trim().replace(/^['"]|['"]$/g,'').trim();
+function mailbox(value) {
+  const address = value.match(/^[^<>\r\n]*<([^<>]+)>$/)?.[1]?.trim() || value;
+  return /^[^<>\s,;@]+@[^<>\s,;@]+$/.test(address) ? address : '';
+}
+const sender=()=>mailbox(env('PLATFORM_FROM_EMAIL')||env('SUPPORT_EMAIL'));
+export async function emailDelivery(id){
+  if(!/^[a-z0-9-]{1,100}$/i.test(id))return 'accepted';
+  try {
+    const r=await fetch('https://api.resend.com/emails/'+id,{
+      headers:{authorization:'Bearer '+env('RESEND_API_KEY')},signal:AbortSignal.timeout(4000)
+    });
+    if(!r.ok)return 'accepted';
+    const {last_event}=await r.json();
+    return ['sent','delivered','delivery_delayed','bounced','failed','suppressed','complained','opened','clicked','queued'].includes(last_event) ? last_event : 'accepted';
+  } catch {return 'accepted'}
+}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const platformEmailConfigured=()=>!!(env('RESEND_API_KEY')&&(env('PLATFORM_FROM_EMAIL')||env('SUPPORT_EMAIL')));
+export const platformEmailConfigured=()=>!!(env('RESEND_API_KEY')&&sender());
 export async function sendPlatformEmail({to,subject,html,text,replyTo}){
   if(!platformEmailConfigured())throw new Error('Platform transactional email is not configured.');
-  const fromAddress=env('PLATFORM_FROM_EMAIL')||env('SUPPORT_EMAIL');
+  const fromAddress=sender();
   const fromName=env('PLATFORM_FROM_NAME')||'Celebration Suite';
   const plainText=text ? text+'\n\n'+credit : undefined;
-  const body={from:`${fromName} <${fromAddress}>`,to:[to],subject,html:html||`<div style="font-family:Arial,sans-serif;line-height:1.6;color:#37243F">${esc(plainText||credit).replace(/\n/g,'<br>')}</div>`,text:plainText,reply_to:replyTo||env('SUPPORT_EMAIL')||fromAddress};
-  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:`Bearer ${env('RESEND_API_KEY')}`,'content-type':'application/json'},body:JSON.stringify(body)});
+  const body={from:`${fromName} <${fromAddress}>`,to:[to],subject,html:html||`<div style="font-family:Arial,sans-serif;line-height:1.6;color:#37243F">${esc(plainText||credit).replace(/\n/g,'<br>')}</div>`,text:plainText,reply_to:mailbox(replyTo||env('SUPPORT_EMAIL'))||fromAddress};
+  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:`Bearer ${env('RESEND_API_KEY')}`,'content-type':'application/json'},signal:AbortSignal.timeout(6500),body:JSON.stringify(body)});
   const out=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(out?.message||out?.error||`Email provider returned ${r.status}.`);
+  if(!r.ok){
+    const mailReason = [401,403].includes(r.status)?'authorization':r.status===429?'rate':r.status===422||r.status===400?'address':'provider';
+    throw Object.assign(new Error('Email provider returned '+r.status+'.'),{mailReason});
+  }
   return out;
 }
 export function brandedEmail({heading,body,buttonLabel,buttonUrl,footer}){

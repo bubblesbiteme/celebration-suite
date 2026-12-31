@@ -130,9 +130,9 @@ for(const f of ['supabase/migrations/0008_LAUNCH_EMAIL_PASSWORD_RESETS.sql','for
 const m8=read('supabase/migrations/0008_LAUNCH_EMAIL_PASSWORD_RESETS.sql');
 check('password reset token table exists',m8.includes('public.password_reset_tokens'));
 check('password reset token RLS enabled',m8.includes('enable row level security'));
-check('password reset links expire in 24 hours',read('netlify/functions/password-reset-request.mjs').includes('24*60*60*1000'));
-check('password reset token stored hashed',read('netlify/functions/password-reset-request.mjs').includes("createHash('sha256')")&&read('netlify/functions/password-reset-request.mjs').includes('token_hash'));
-check('password reset is one-time',read('netlify/functions/password-reset-complete.mjs').includes('used_at=is.null')&&read('netlify/functions/password-reset-complete.mjs').includes('used_at:new Date().toISOString()'));
+check('password reset links expire in 24 hours',read('netlify/functions/_password-reset.mjs').includes('24*60*60*1000'));
+check('password reset token stored hashed',read('netlify/functions/_password-reset.mjs').includes("createHash('sha256')")&&read('netlify/functions/_password-reset.mjs').includes('token_hash'));
+check('password reset is one-time',read('netlify/functions/password-reset-complete.mjs').includes('used_at=is.null')&&read('netlify/functions/password-reset-complete.mjs').includes('used_at:now')&&read('netlify/functions/password-reset-complete.mjs').includes('expires_at=gt.'));
 check('reset supports tenant platform client',read('netlify/functions/password-reset-request.mjs').includes("'tenant','platform','client'"));
 check('planner login links password reset',read('login.html').includes('/forgot-password.html?type=tenant'));
 check('platform login links password reset',read('platform-login.html').includes('/forgot-password.html?type=platform'));

@@ -75,6 +75,9 @@
     .cs-site-header :is(.brand-mark,.workspace-logo-wrap,.demo-brand-mark,.mark) img {
       width:100%!important;height:100%!important;object-fit:contain!important;padding:0!important
     }
+    .cs-site-header #tenantLogo {
+      height:42px!important;width:auto!important;max-width:min(160px,40vw)!important;object-fit:contain!important
+    }
     .cs-site-header :is(.brand-fallback,.workspace-initials) {color:var(--frame-sage)!important}
     .cs-site-header .cs-site-actions {
       align-items:center!important;justify-content:flex-end!important;flex-flow:row wrap!important;
@@ -143,9 +146,9 @@
     }
     .cs-site-header .cs-site-actions .cs-luxury-mode-wrap {flex-wrap:wrap!important}
   }
-}
-@media print {
-  .cs-site-footer,.cs-site-header .cs-site-actions,.cs-account-header {display:none!important}
+  @media print {
+    .cs-site-footer,.cs-site-header .cs-site-actions,.cs-account-header {display:none!important}
+  }
 }
 
 @layer site-frame {
@@ -164,7 +167,9 @@
     .cs-site-header .cs-site-actions > :is(a,button){flex:1 1 auto!important}
     .cs-site-header .cs-site-actions .cs-luxury-mode-wrap {flex:1 0 100%!important;justify-content:center!important}
     .cs-site-header .cs-mode-segmented{width:100%!important}
-    .cs-site-header .cs-mode-segment{flex:1!important}
+    /* Both labels fit in the full-width row, including the legacy 34px Pro button. */
+    .cs-site-header .cs-mode-segment{flex:1!important;max-width:none!important;text-indent:0!important}
+    .cs-site-header .cs-mode-segment[data-mode="professional"]::after{content:none!important}
     .cs-site-footer{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
     body:has(.cs-nav-dock) .cs-site-footer,.host-portal .cs-site-footer,.cs-page-portal .cs-site-footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
   }

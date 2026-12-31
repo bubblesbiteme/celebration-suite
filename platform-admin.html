@@ -14,7 +14,7 @@
 </main><aside id="drawer" class="drawer hidden"><button class="btn" id="closeDrawer">Close</button><div id="drawerBody"></div></aside>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let state={base:null,obs:null,health:null,view:'health'};
-async function j(url,opt){const r=await fetch(url,{credentials:'same-origin',headers:{'content-type':'application/json',...(opt?.headers||{})},...opt});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||`Request failed (${r.status})`);return d}
+async function j(url,opt){const r=await fetch(url,{credentials:'same-origin',headers:{'content-type':'application/json',...(opt?.headers||{})},...opt});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||`Request failed (${r.status})`),{result:d.result});return d}
 const tenantName=id=>state.obs?.tenants?.find(x=>x.id===id)?.business_name||id||'—',fmt=v=>v?new Date(v).toLocaleString():'Never';
 async function load(){try{await j('/.netlify/functions/platform-auth-session');const [base,obs,health]=await Promise.all([j('/.netlify/functions/platform-admin').catch(()=>({tenants:[],licenses:[],codes:[],orders:[]})),j('/.netlify/functions/platform-observability'),j('/.netlify/functions/platform-health').catch(()=>({summary:{tenants:0,healthy:0,attention:0},tenants:[]}))]);state.base=base;state.obs=obs;state.health=health;stamp.textContent='Updated '+new Date().toLocaleTimeString();hydrate();render()}catch(e){if(/Unauthorized/i.test(e.message)){location='/platform-login.html';return}view.innerHTML=`<div class="empty"><b>Could not load platform diagnostics.</b><br>${esc(e.message)}<br><br><button class="btn" onclick="load()">Retry</button></div>`}}
 function hydrate(){const o=state.obs;sTenants.textContent=o.tenants.length;sUsers.textContent=o.users.length;sSupport.textContent=o.support.filter(x=>!['resolved','closed'].includes(String(x.status||'').toLowerCase())).length;sLicenses.textContent=(o.licenses||[]).filter(x=>['active','grace','past_due'].includes(String(x.status||'').toLowerCase())).length;sErrors.textContent=(o.errors||[]).filter(x=>!x.resolved_at).length;tenantFilter.innerHTML='<option value="">All tenants</option>'+o.tenants.map(t=>`<option value="${esc(t.id)}">${esc(t.business_name||t.name||t.id)}</option>`).join('')}
@@ -36,9 +36,56 @@ window.copyActivation=async id=>{const orders=state.base?.orders||[],codes=state
 
 function openDrawer(html){drawerBody.innerHTML=html;drawer.classList.remove('hidden')}
 window.detailTenant=id=>{const o=state.obs,t=o.tenants.find(x=>x.id===id),us=o.users.filter(x=>x.tenant_id===id),ev=o.events.filter(x=>x.tenant_id===id),li=o.licenses.filter(x=>x.tenant_id===id),su=o.support.filter(x=>x.tenant_id===id);openDrawer(`<h2>${esc(t?.business_name||'Tenant')}</h2><div class="kv"><b>Tenant ID</b><code>${esc(id)}</code></div><div class="kv"><b>Status</b><span>${esc(t?.status||'')}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn" onclick="setTenantStatus('${esc(id)}','active')">Activate</button><button class="btn" onclick="setTenantStatus('${esc(id)}','suspended')">Suspend</button><button class="btn" onclick="setTenantStatus('${esc(id)}','closed')">Close</button><button class="btn" onclick="setLaunchBlock('${esc(id)}',true)">Block launch</button><button class="btn" onclick="setLaunchBlock('${esc(id)}',false)">Clear launch block</button><button class="btn" onclick="exportTenant('${esc(id)}')">Export support snapshot</button></div><div id="tenantHealthDetail"></div><h3>Users</h3>${us.map(u=>`<p><button class="btn" onclick="detailUser('${esc(u.id)}')">${esc(u.full_name||u.email)}</button><br>${esc(u.email||'')} · ${esc(u.role||'')}<br><small>Last login: ${fmt(u.last_login_at)}</small></p>`).join('')||'<p class="muted">No users.</p>'}<h3>Licenses</h3>${li.map(x=>`<p>${esc(x.plan_type||x.plan||'')} · ${esc(x.status||'')} · ${fmt(x.expires_at||x.current_period_end)} <button class="btn" onclick="extendLicense('${esc(x.id)}')">Extend</button></p>`).join('')||'<p class="muted">No license rows.</p>'}<h3>Events</h3>${ev.map(x=>`<p>${esc(x.title||'Event')} · ${fmt(x.event_date)} · ${esc(x.status||'')}</p>`).join('')||'<p class="muted">No events.</p>'}<h3>Support</h3>${su.map(x=>`<p>${esc(x.subject||x.title||x.id)} · ${esc(x.status||'')}</p>`).join('')||'<p class="muted">No support tickets.</p>'}`);const hh=(state.health?.tenants||[]).find(x=>x.tenant_id===id),box=document.getElementById('tenantHealthDetail');if(box&&hh)box.innerHTML=`<h3>Account Health</h3><div class="kv"><b>Score</b><span>${esc(hh.score)}%</span></div><div class="kv"><b>Warnings</b><span>${esc((hh.warnings||[]).join(' · ')||'None')}</span></div><div class="kv"><b>Integrity</b><span>${esc(hh.counts?.integrity_warnings||0)} warnings</span></div><div class="kv"><b>Webhook failures</b><span>${esc(hh.counts?.webhook_failures_7d||0)} in 7 days</span></div>`};
-window.detailUser=id=>{const u=state.obs.users.find(x=>String(x.id)===String(id));if(!u)return;openDrawer(`<h2>${esc(u.full_name||u.email||'User')}</h2><div class="kv"><b>Email</b><span>${esc(u.email||'')}</span></div><div class="kv"><b>Business</b><span>${esc(tenantName(u.tenant_id))}</span></div><div class="kv"><b>Role</b><span>${esc(u.role||'')}</span></div><div class="kv"><b>Status</b><span>${esc(u.status||'')}</span></div><div class="kv"><b>Last login</b><span>${fmt(u.last_login_at)}</span></div><div style="display:grid;gap:8px;margin-top:14px"><button class="btn primary" onclick="setUserStatus('${esc(u.id)}','${u.status==='disabled'?'active':'disabled'}')">${u.status==='disabled'?'Re-enable user':'Disable user'}</button><button class="btn" onclick="resetUserPassword('${esc(u.id)}')">Generate password-reset link</button></div><div id="userActionResult" class="muted" style="margin-top:12px"></div>`)};
+window.detailUser=id=>{const u=state.obs.users.find(x=>String(x.id)===String(id));if(!u)return;openDrawer(`<h2>${esc(u.full_name||u.email||'User')}</h2><div class="kv"><b>Email</b><span>${esc(u.email||'')}</span></div><div class="kv"><b>Business</b><span>${esc(tenantName(u.tenant_id))}</span></div><div class="kv"><b>Role</b><span>${esc(u.role||'')}</span></div><div class="kv"><b>Status</b><span>${esc(u.status||'')}</span></div><div class="kv"><b>Last login</b><span>${fmt(u.last_login_at)}</span></div><div style="display:grid;gap:8px;margin-top:14px"><button class="btn primary" onclick="setUserStatus('${esc(u.id)}','${u.status==='disabled'?'active':'disabled'}')">${u.status==='disabled'?'Re-enable user':'Disable user'}</button></div>
+${u.status==='active'?`<section id="resetPanel" style="display:grid;gap:10px;margin-top:20px;border-top:1px solid #ded5df">
+<h3 style="margin:16px 0 0">Password recovery</h3>
+<p style="margin:0;overflow-wrap:anywhere">Send a one-time link to ${esc(u.email)}. It expires in 24 hours.</p>
+<button type="button" class="btn primary" data-reset="send_password_reset">Email reset link</button>
+<button type="button" class="btn" data-reset="reset_delivery">Check latest email status</button>
+<details><summary style="cursor:pointer;padding:8px 0">Email didn’t arrive?</summary>
+<p>Ask the user to check spam. If needed, verify their identity first, then share a private link directly with them. Generating a link here does not send email.</p>
+<button type="button" class="btn" data-reset="password_reset">Generate private link</button></details>
+<div role="status" id="userActionResult" style="line-height:1.5;overflow-wrap:anywhere"></div></section>`:'<p>Password recovery requires an active account.</p>'}`);
+const panel=document.getElementById('resetPanel');
+if(panel)panel.querySelectorAll('[data-reset]').forEach(button=>button.onclick=()=>resetUserPassword(u.id,button.dataset.reset,panel));
+};
 window.setUserStatus=async(id,status)=>{if(!confirm(`Set this user to ${status}?`))return;try{await j('/.netlify/functions/platform-observability',{method:'PATCH',body:JSON.stringify({kind:'user',id,action:'set_status',status})});drawer.classList.add('hidden');await load()}catch(e){alert(e.message)}};
-window.resetUserPassword=async id=>{try{const d=await j('/.netlify/functions/platform-observability',{method:'POST',body:JSON.stringify({kind:'user',id,action:'password_reset'})});const box=document.getElementById('userActionResult');if(box)box.innerHTML=d.action_link?`Reset link:<br><input style="width:100%;margin-top:6px" value="${esc(d.action_link)}" readonly onclick="this.select()">`:'Reset link created, but the provider did not return a URL.'}catch(e){alert(e.message)}};
+const resetMessages={
+  accepted:'Email accepted by the provider. Inbox delivery hasn’t been confirmed.',
+  queued:'Email queued for sending.',sent:'Email sent. Waiting for the recipient’s mail server.',
+  delivered:'The receiving mail server accepted the email. Check spam if it’s missing.',
+  opened:'The provider recorded an open.',clicked:'The provider recorded a click.',
+  bounced:'Email bounced. Confirm the account address and check Resend.',
+  complained:'Reported as spam. Check Resend before sending again.',
+  suppressed:'Resend suppressed delivery. Check its suppression list.',
+  delivery_delayed:'Delivery is delayed. Check again later.',
+  authorization:'Check the Resend API key and the sender domain in Netlify.',
+  configuration:'Check RESEND_API_KEY and PLATFORM_FROM_EMAIL in Netlify.',
+  rate:'Sending limit reached. Wait before trying again.',
+  address:'Resend rejected the sender or recipient. Check both addresses.',
+  unknown:'No tracked reset email yet. Older requests and private links have no delivery status.'
+};
+async function resetUserPassword(id,action,panel){
+  const box=panel.querySelector('#userActionResult');
+  const buttons=panel.querySelectorAll('[data-reset]');
+  buttons.forEach(b=>b.disabled=true);
+  box.textContent=action==='reset_delivery'?'Checking…':action==='password_reset'?'Creating private link…':'Sending…';
+  try{
+    const d=await j('/.netlify/functions/platform-observability',{method:'POST',body:JSON.stringify({kind:'user',id,action})});
+    if(!panel.isConnected)return;
+    if(action==='password_reset'){
+      if(!d.action_link)throw new Error('Unable to create a private link.');
+      box.innerHTML='<label>Private link · expires in 24 hours<input style="width:100%;margin:8px 0" readonly></label><button type="button" class="btn">Copy private link</button>';
+      const input=box.querySelector('input'),copy=box.querySelector('button');
+      input.value=d.action_link;
+      input.onclick=()=>input.select();
+      copy.onclick=async()=>{input.select();try{await navigator.clipboard.writeText(input.value);copy.textContent='Copied'}catch{copy.textContent='Select and copy the link above'}};
+    }else{
+      box.textContent=(d.at?new Date(d.at).toLocaleString()+' · ':'')+(resetMessages[d.result]||'Delivery could not be confirmed. Check Resend or generate a private link.');
+    }
+  }catch(err){box.textContent=resetMessages[err.result]||err.message}
+  finally{buttons.forEach(b=>b.disabled=false)}
+}
 window.exportTenant=async id=>{try{const d=await j('/.netlify/functions/platform-observability',{method:'POST',body:JSON.stringify({kind:'tenant',id,action:'export'})});const blob=new Blob([JSON.stringify(d.snapshot||{},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`celebration-suite-tenant-${id}-support-snapshot.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){alert(e.message)}};
 window.setTenantStatus=async(id,status)=>{if(!confirm(`Set tenant status to ${status}?`))return;try{await j('/.netlify/functions/platform-observability',{method:'PATCH',body:JSON.stringify({kind:'tenant',id,status})});drawer.classList.add('hidden');await load()}catch(e){alert(e.message)}};
 window.setLaunchBlock=async(id,blocked)=>{let reason='';if(blocked){reason=prompt('Reason for blocking launch:','Production readiness issue')||'';if(!reason)return}try{await j('/.netlify/functions/platform-observability',{method:'PATCH',body:JSON.stringify({kind:'tenant',id,action:'launch_block',blocked,reason})});drawer.classList.add('hidden');await load()}catch(e){alert(e.message)}};
@@ -47,7 +94,7 @@ window.disconnectIntegration=async id=>{if(!confirm('Disconnect this integration
 window.resolveError=async id=>{const resolution=prompt('Resolution / admin note:','Resolved after review');if(resolution===null)return;try{await j('/.netlify/functions/platform-observability',{method:'PATCH',body:JSON.stringify({kind:'error',id,action:'resolve',resolution})});await load()}catch(e){alert(e.message)}};
 window.detailSupport=id=>{const x=state.obs.support.find(r=>String(r.id)===String(id));if(!x)return;openDrawer(`<h2>${esc(x.subject||x.title||'Support ticket')}</h2><p>${esc(x.description||x.message||x.body||'')}</p><div class="kv"><b>Business</b><span>${esc(tenantName(x.tenant_id))}</span></div><div class="kv"><b>Status</b><span>${esc(x.status||'open')}</span></div><div class="kv"><b>Priority</b><span>${esc(x.priority||'')}</span></div><div class="kv"><b>Opened</b><span>${fmt(x.created_at)}</span></div><h3>Update</h3><select id="ticketStatus"><option>open</option><option>in_progress</option><option>waiting_on_user</option><option>resolved</option><option>closed</option></select><textarea id="ticketResolution" style="width:100%;min-height:100px;margin:10px 0" placeholder="Resolution / admin notes">${esc(x.resolution||x.admin_notes||'')}</textarea><button class="btn primary" onclick="updateSupport('${esc(x.id)}')">Save support update</button>`)};
 window.updateSupport=async id=>{try{await j('/.netlify/functions/platform-observability',{method:'PATCH',body:JSON.stringify({kind:'support',id,status:ticketStatus.value,resolution:ticketResolution.value,admin_notes:ticketResolution.value})});drawer.classList.add('hidden');await load()}catch(e){alert(e.message)}};
-refreshBtn.onclick=load;search.oninput=render;tenantFilter.onchange=render;document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>{state.view=x.dataset.view;render()});closeDrawer.onclick=()=>drawer.classList.add('hidden');logoutBtn.onclick=async()=>{await j('/.netlify/functions/platform-auth-logout',{method:'POST'}).catch(()=>{});location='/platform-login.html'};load();
+refreshBtn.onclick=load;search.oninput=render;tenantFilter.onchange=render;document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>{state.view=x.dataset.view;render()});closeDrawer.onclick=()=>{drawer.classList.add('hidden');drawerBody.replaceChildren()};logoutBtn.onclick=async()=>{await j('/.netlify/functions/platform-auth-logout',{method:'POST'}).catch(()=>{});location='/platform-login.html'};load();
 </script>  
 
 

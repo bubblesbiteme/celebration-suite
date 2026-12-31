@@ -45,6 +45,7 @@ function openBoard(page, {delayFirst, staleReply=false, row=item}={}) {
   const layout = {items:{[row.id]:{x:row.x,y:row.y,w:row.width,h:row.height,r:row.rotation,z:row.z_index}}};
   const portal = {designItems:[{...row}], inspiration_board_layout:layout};
   const context = vm.createContext({
+    URL, location:{href:"https://example.test/"+page+"?id=event-1"},
     structuredClone, host, $:query, document:{querySelector:query,getElementById:id=>query('#'+id)},
     id:'event-1', esc:String, escapeHtml:String, labelize:String,
     SC_BOARD_TITLE:'__SC_BOARD_LAYOUT__', SC_FLOOR_TITLE:'__SC_FLOOR_PLAN__',
