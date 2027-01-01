@@ -1,1 +1,13 @@
-import {json,supabase,clean} from './_shared.mjs';export default async request=>{try{const u=new URL(request.url),host=clean(u.searchParams.get('host')||request.headers.get('x-forwarded-host')||request.headers.get('host'),253).toLowerCase().split(':')[0];if(!host)throw new Error('Host required.');const row=(await supabase(`tenant_domains?hostname=eq.${encodeURIComponent(host)}&status=in.(verified,provisioned)&select=tenant_id,hostname,status,tenants!inner(id,slug,business_name,branding,status)&limit=1`))?.[0];if(!row||row.tenants?.status!=='active')return json({tenant:null},404);return json({tenant:row.tenants,domain:{hostname:row.hostname,status:row.status}})}catch(e){return json({error:e.message},400)}};
+import {json} from './_shared.mjs';
+import {findVerifiedDomain, isPlatformHost} from './_client-domain.mjs';
+
+export default async request => {
+  const {hostname, searchParams} = new URL(request.url);
+  if (isPlatformHost(hostname)) return json({platform:true, tenant:null});
+  try {
+    const match = await findVerifiedDomain(hostname, {branding:searchParams.get('check') !== '1'});
+    return match ? json(match) : json({tenant:null}, 404);
+  } catch {
+    return json({error:'Unable to check this portal address right now.'}, 503);
+  }
+};

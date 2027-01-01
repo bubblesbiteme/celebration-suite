@@ -5,7 +5,7 @@
 
   const doc = document;
   const root = doc.documentElement;
-  const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const page = doc.querySelector('meta[name="cs-page"]')?.content || (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const slug = page.replace(/\.html$/,'').replace(/[^a-z0-9-]/g,'-') || 'index';
   root.classList.add('cs-ultra-luxury');
   doc.body?.classList.add(`cs-page-${slug}`);

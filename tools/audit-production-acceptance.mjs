@@ -20,7 +20,10 @@ ok('planner inspiration rejects stale updates',insp.includes("code:'EDIT_CONFLIC
 ok('client floorplan rejects stale updates',client.includes('The floor plan changed in another session')&&client.includes('expected='));
 ok('client inspiration rejects stale updates',client.includes('This design item changed in another session')&&client.includes('expectedDesign'));
 ok('floorplan UI sends lock version',read('floorplan.html').includes('lock_version:plan?.lock_version||1'));
-ok('inspiration UI sends lock version',read('inspiration.html').includes('lock_version:x.lock_version||1'));
+ok('inspiration UI sends lock version',read('inspiration.html').includes('/assets/inspiration-layout.js') &&
+  read('inspiration.html').includes('InspirationLayout.create(') &&
+  read('assets/inspiration-layout.js').includes('lock_version:Number(item.lock_version) || 1') &&
+  read('assets/inspiration-layout.js').includes('payload.lock_version + 1'));
 ok('Stripe payment ids stored',mig.includes('stripe_payment_intent_id')&&verify.includes('stripe_payment_intent_id:s.payment_intent'));
 ok('refund accounting columns exist',mig.includes('refunded_amount')&&mig.includes('refund_status'));
 ok('financial API has Stripe refund action',fin.includes("action==='refundPayment'")&&fin.includes("https://api.stripe.com/v1/refunds"));

@@ -1,2 +1,35 @@
-import {json,supabase,clean} from './_shared.mjs';import {readClientSession} from './_session.mjs';
-export default async request=>{try{const s=readClientSession(request),u=new URL(request.url),token=clean(u.searchParams.get('token'),100),tenantSlug=clean(u.searchParams.get('tenant'),120);if(!s)return json({authenticated:false},401);if(token){const ev=(await supabase(`tenant_events?client_portal_token=eq.${encodeURIComponent(token)}&tenant_id=eq.${encodeURIComponent(s.tenant_id)}&select=id&limit=1`))?.[0];if(!ev)return json({authenticated:false},401);const access=(await supabase(`tenant_client_event_access?client_user_id=eq.${encodeURIComponent(s.client_user_id)}&event_id=eq.${encodeURIComponent(ev.id)}&select=id&limit=1`))?.[0];return access?json({authenticated:true,event_id:ev.id}):json({authenticated:false},401)}if(tenantSlug){const t=(await supabase(`tenants?id=eq.${encodeURIComponent(s.tenant_id)}&slug=eq.${encodeURIComponent(tenantSlug)}&select=id&limit=1`))?.[0];if(!t)return json({authenticated:false},401);const access=(await supabase(`tenant_client_event_access?tenant_id=eq.${encodeURIComponent(s.tenant_id)}&client_user_id=eq.${encodeURIComponent(s.client_user_id)}&select=id&limit=1`))?.[0];return access?json({authenticated:true}):json({authenticated:false},401)}return json({authenticated:true})}catch{return json({authenticated:false},401)}};
+import {json, supabase, clean} from './_shared.mjs';
+import {readClientSession} from './_session.mjs';
+import {clientDomainTenant} from './_client-domain.mjs';
+import {clientHasAccess, clientInvitation} from './_client-access.mjs';
+
+const unauthorized = () => json({authenticated:false}, 401);
+const enc = encodeURIComponent;
+
+export default async request => {
+  try {
+    const s = readClientSession(request);
+    if (!s) return unauthorized();
+    const u = new URL(request.url);
+    const token = clean(u.searchParams.get('token'), 100);
+    const tenantSlug = clean(u.searchParams.get('tenant'), 120);
+    const domain = await clientDomainTenant(request, tenantSlug);
+    if (domain && domain.id !== s.tenant_id) return unauthorized();
+
+    let event;
+    if (token) {
+      event = await clientInvitation(token, s.tenant_id);
+      if (!event) return unauthorized();
+    } else if (!domain && tenantSlug) {
+      const [tenant] = await supabase('tenants?id=eq.' + enc(s.tenant_id) +
+        '&slug=eq.' + enc(tenantSlug) + '&select=id&limit=1');
+      if (!tenant) return unauthorized();
+    } else if (!domain) {
+      return json({authenticated:true});
+    }
+    if (!await clientHasAccess(s.tenant_id, s.client_user_id, event?.id)) return unauthorized();
+    return json({authenticated:true, event_id:event?.id});
+  } catch {
+    return unauthorized();
+  }
+};

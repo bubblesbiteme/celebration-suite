@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import {spawnSync} from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -78,7 +79,7 @@ check('standalone JavaScript and modules parse',syntaxFailures.length===0,syntax
 // Literal local resource and page references.
 const missing=[];
 const refs=[];
-const attr=/\b(?:href|src|action)\s*=\s*["']([^"']+)["']/gi;
+const attr=/(?<![\w:-])(?:href|src|action)\s*=\s*["']([^"']+)["']/gi;
 for(const [source,s] of html){
   let m;
   while((m=attr.exec(s))){
@@ -129,6 +130,11 @@ for(const [source,s] of html){
     i++;
     const attrs=m[1]||'';const code=m[2]||'';
     if(/\bsrc\s*=/.test(attrs)||/type\s*=\s*["'](?:application\/json|importmap)["']/i.test(attrs)||!code.trim())continue;
+    if (/\btype\s*=\s*["']module["']/i.test(attrs)) {
+      const check = spawnSync(process.execPath, ['--input-type=module','--check'], {input:code, encoding:'utf8'});
+      if (check.status !== 0) inlineFailures.push(`${source}#${i}: ${check.error?.message || check.stderr}`);
+      continue;
+    }
     try{new vm.Script(code,{filename:`${source}#inline-${i}`});}catch(e){inlineFailures.push(`${source}#${i}: ${e.message}`)}
   }
 }

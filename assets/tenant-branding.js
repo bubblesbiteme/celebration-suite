@@ -59,4 +59,4 @@
   const auto=()=>{if(!skip.has(location.pathname.replace(/(?:\.html)?$/,'.html')) && !document.querySelector('[data-loads-brand]'))loadPlanner()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',auto);else auto();
 })();
 
-;(()=>{if(!document.querySelector("script[data-cs-release-notices]")){const s=document.createElement("script");s.src="/assets/release-notices.js";s.dataset.csReleaseNotices="1";document.head.appendChild(s)}})();
+;(()=>{if(!document.querySelector('script[data-cs-release-notices],meta[name="cs-page"][content="client-login"]')){const s=document.createElement("script");s.src="/assets/release-notices.js";s.dataset.csReleaseNotices="1";document.head.appendChild(s)}})();

@@ -11,6 +11,8 @@ check('copy controls',html.includes("id=\"copyName\"")&&html.includes("id=\"copy
 check('backend returns TXT',fn.includes("type:'TXT'")&&fn.includes('_celebration-suite.${hostname}'));
 check('existing domain is idempotent',fn.includes('existing:true')&&fn.includes('existing.verification_token'));
 check('cross-tenant duplicate protected',fn.includes('already connected to another Celebration Suite account'));
-check('service worker is v125 or newer',/celebration-suite-v12[5-9]/.test(fs.readFileSync('sw.js','utf8'))||/celebration-suite-v1[3-9][0-9]/.test(fs.readFileSync('sw.js','utf8')));
+const version=JSON.parse(fs.readFileSync('package.json','utf8')).version;
+check('service worker matches package version',fs.readFileSync('sw.js','utf8').includes(`'celebration-suite-v${version.replaceAll('.', '')}'`));
+check('connection test recognizes the client sign-in page',fn.includes('head.includes(marker)') && fs.readFileSync('client-login.html','utf8').includes('<meta name="cs-page" content="client-login">'));
 if(failed){console.error(`${failed} failed, ${passed} passed`);process.exit(1)}
 console.log(`${passed}/${passed} custom-domain checks passed`);

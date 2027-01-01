@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const doc = document;
-  const page = (location.pathname.split('/').pop() || 'index').toLowerCase().replace(/\.html$/, '');
+  const page = doc.querySelector('meta[name="cs-page"]')?.content || (location.pathname.split('/').pop() || 'index').toLowerCase().replace(/\.html$/, '');
   const product = new Set([
     'index','pricing','demo','register','activate','login','platform-login','forgot-password',
     'change-password','reset-password','license-expired','checkout-success','privacy','terms','eula'

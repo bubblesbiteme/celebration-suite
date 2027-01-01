@@ -351,6 +351,57 @@
     if (!pending.size && !forms.some(changed) && !byId('logoFile').disabled) return;
     e.preventDefault();e.returnValue='';
   });
+  async function setupLoginLinks(slug) {
+    const standard=slug ? location.origin+'/client-login.html?tenant='+encodeURIComponent(slug) : '';
+    const choice=byId('loginDomain'), url=byId('websiteLoginUrl'), notice=byId('domainStatus');
+    function show(address) {
+      byId('websiteLogin').hidden=byId('loginLink').hidden=byId('copyLogin').hidden=!address;
+      if (!address) return;
+      byId('loginLink').href=byId('openWebsiteLogin').href=url.value=address;
+      message(byId('copyStatus'),'');
+      message(byId('websiteCopyStatus'),'');
+    }
+    async function copy(website) {
+      const output=byId(website?'websiteCopyStatus':'copyStatus');
+      const address=url.value;
+      try {
+        await navigator.clipboard.writeText(address);
+        if (url.value===address) message(output,website?'URL copied. Paste it into your website builder.':'Link copied. Paste it into a private window.');
+      } catch {
+        if (url.value!==address) return;
+        if (website) url.select();
+        message(output,website?'Copy the selected URL using your device’s Copy command.':'Right-click or press and hold the sign-in link and choose Copy link.');
+      }
+    }
+    byId('copyLogin').onclick=()=>copy(false);
+    byId('copyWebsiteLogin').onclick=()=>copy(true);
+    choice.onchange=()=>show(choice.value);
+    show(standard);
+
+    // Domain checks must never delay the standard link or block editing the brand.
+    let addresses;
+    try {
+      const {loadPortalAddresses}=await import('/assets/website-login.js');
+      addresses=await loadPortalAddresses();
+    } catch {
+      // The signed-in user may have access to branding but not domain management.
+    }
+    const hosts=addresses?.hosts || [];
+    if (hosts.length) {
+      choice.replaceChildren(...hosts.map(host=>new Option(host,'https://'+host)));
+      if (standard) choice.add(new Option('Standard sign-in link',standard));
+      byId('loginDomainChoice').hidden=choice.options.length<2;
+      show(choice.value);
+      message(notice,'Open the sign-in page to check your branding before publishing. Only custom addresses that passed the connection test appear here.');
+      return;
+    }
+    const reason=!addresses ? 'We couldn’t check your custom addresses.' : addresses.hasDomains ?
+      'Your custom address still needs verification or a successful connection test.' :
+      'A custom address like portal.example.com is optional.';
+    const fallback='Client portal access needs a sign-in address. Set up a custom address or ask support for your standard link.';
+    message(notice,reason+' '+(standard?'You can use your standard link now.':fallback));
+    if (!standard) byId('loginHint').textContent=fallback;
+  }
   async function load() {
     const notice=byId('loadStatus');
     message(notice,'Loading your saved settings…');
@@ -361,25 +412,11 @@
       tenant=data.tenant;
       integrations=Object.fromEntries(data.integrations.map(i=>[i.kind,i]));
       apply(tenant);
-      if (tenant.slug) {
-        const link=byId('loginLink');
-        link.href='/client-login.html?tenant='+encodeURIComponent(tenant.slug);
-        link.hidden=byId('copyLogin').hidden=false;
-        byId('copyLogin').onclick=async()=>{
-          try {
-            await navigator.clipboard.writeText(link.href);
-            message(byId('copyStatus'),'Link copied. Paste it into a private window.');
-          } catch {
-            message(byId('copyStatus'),'Right-click or press and hold the sign-in link and choose Copy link.');
-          }
-        };
-      } else {
-        byId('check').querySelector('p').textContent='Save your branding. In your event settings, find Client portal access and copy the website login URL. Open it in a private window.';
-      }
       for (const form of forms) {
         form.querySelector('fieldset').disabled=false;
         restore(form);
       }
+      setupLoginLinks(tenant.slug);
       notice.hidden=true;
       jump();
     } catch (err) {

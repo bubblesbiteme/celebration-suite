@@ -68,11 +68,11 @@
     <p>After saving the TXT record, choose <b>Verify ownership</b> below. We’ll check the code and try to add the address to the portal’s hosting service, Netlify.</p>
     <details open>
       <summary>How do I direct visitors to the portal?</summary>
-      <p>Ask your Celebration Suite administrator to confirm the address is listed as a domain alias on the portal’s Netlify site. Ask for the exact destination for your address.</p>
-      <p>If they provide a CNAME destination, add a separate <b>CNAME</b> record in DNS. For <b>portal.example.com</b>, use <b>portal</b> as the name if the provider adds <b>.example.com</b>. Paste the destination into <b>Target</b> and save. If the name is in use, check with your website manager before changing anything.</p>
-      <p>Keep the TXT record. Once the host sets up the security certificate, use <b>Test connection</b> to check DNS and the secure connection (HTTPS). A response alone cannot confirm the right page is there.</p>
+      <p>First confirm that Netlify lists your address as a domain alias on the portal’s site. For a new subdomain, use the <b>CNAME</b> details beside your address below. If you don’t see a target, ask your Celebration Suite administrator for the exact DNS record.</p>
+      <p>If the subdomain already has an <b>A</b> record, confirm it’s only for this portal. Replace just that record with the CNAME. The same name can’t have both. Leave your main website (<b>@</b>), <b>www</b> and email records unchanged.</p>
+      <p>Keep the TXT record. Once Netlify sets up the security certificate, choose <b>Test connection</b>. We’ll check that your address opens the client sign-in page over HTTPS without a redirect.</p>
     </details>
-    <p><b>Before you share</b> · Open the sign-in link in a private window. Check that the address stays on your domain and the page shows your business name, logo and sign-in form. If anything is missing, ask your hosting administrator to check the destination.</p>
+    <p><b>Before you share</b> · After a successful test, use <b>Copy link</b> and paste it into a private window. Check your business name, logo and sign-in form. Then paste the same link into the <b>Client login</b> button on your website.</p>
     <div class="feedback" id="domainMsg" role="status" tabindex="-1"></div>
     <div id="domains">Loading saved addresses…</div>
   </section>
@@ -88,7 +88,7 @@
   const msg = byId('addMsg'), notice = byId('domainMsg'), result = byId('txtResult');
   const validHost = name => name.length <= 253 && name.includes('.') &&
     name.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label)) &&
-    !/^\d+$/.test(name.split('.').pop());
+    !/^(?:\d+|0x[0-9a-f]*)$/i.test(name.split('.').pop());
   if (typeof api !== 'function' || typeof esc !== 'function') {
     msg.textContent = 'Domain tools could not start. Refresh the page and try again.';
     list.textContent = '';
@@ -123,43 +123,70 @@
     result.querySelector('h3').focus();
     result.scrollIntoView({block:'nearest'});
   }
+  async function copyField(input, feedback, message) {
+    try {
+      await navigator.clipboard.writeText(input.value);
+      feedback.textContent = message;
+    } catch {
+      input.focus();
+      input.select();
+      feedback.textContent = 'Copy the selected text using your device’s Copy command.';
+    }
+  }
   for (const field of ['Name','Value']) {
-    byId('copy'+field).onclick = async () => {
-      const input = byId('txt'+field);
-      try {
-        await navigator.clipboard.writeText(input.value);
-        byId('copy'+field+'Msg').textContent = field + ' copied. Paste it into your new TXT record.';
-      } catch {
-        input.select();
-        byId('copy'+field+'Msg').textContent = 'Copy the selected text using your device’s Copy command.';
-      }
-    };
+    byId('copy'+field).onclick = () => copyField(byId('txt'+field), byId('copy'+field+'Msg'), field + ' copied. Paste it into your new TXT record.');
+  }
+
+  function cnameRecord(row, ready) {
+    if (!cnameTarget || !validHost(row.hostname) || row.hostname === cnameTarget) return '';
+    const [label, ...suffix] = row.hostname.split('.');
+    if (label === 'www' || suffix.length < 2) return '';
+    return `<details ${ready ? '' : 'open'}>
+      <summary>CNAME record for ${esc(row.hostname)}</summary>
+      <p>For <b>Name</b> or <b>Host</b>, enter <b>${esc(label)}</b> if your provider adds <b>.${esc(suffix.join('.'))}</b>. If it asks for the full name, enter <b>${esc(row.hostname)}</b>.</p>
+      <label for="target-${esc(row.id)}">CNAME target or destination</label>
+      <div class="field-line">
+        <input id="target-${esc(row.id)}" readonly value="${esc(cnameTarget)}">
+        <button class="btn" data-action="copyTarget">Copy target</button>
+      </div>
+      <p id="copyTarget-${esc(row.id)}" role="status"></p>
+    </details>`;
   }
 
   function domainRow(row) {
-    const verified = !!row.dns_verified_at;
+    const verified = !!row.dns_verified_at && ['verified', 'provisioned'].includes(row.status);
     const checked = !!row.last_diagnostic_at;
     const linked = row.status === 'provisioned';
+    const ready = verified && checked && row.https_ok === true && validHost(row.hostname);
+    const link = ready ? 'https://' + esc(row.hostname) : '';
     const next = !verified ? 'Waiting for ownership verification.' :
-      checked && row.https_ok ? 'A secure server responded. Confirm the sign-in page shows your business before sharing.' :
+      ready ? 'Client sign-in page verified over HTTPS.' :
+      checked ? 'The client sign-in page could not be confirmed.' :
       linked ? 'Ownership verified. Your hosting alias is set. Check the DNS destination and test the connection.' :
       'Ownership verified. Ask your administrator to confirm the Netlify alias and DNS destination, then test the connection.';
     return `<article data-id="${esc(row.id)}" aria-label="${esc(row.hostname)}">
       <h3>${esc(row.hostname)}</h3>
       <p>${next}</p>
-      ${checked ? `<p>Last test on ${esc(new Date(row.last_diagnostic_at).toLocaleString())} · HTTPS ${row.https_ok ? 'responded' : 'needs attention'} · DNS destination ${esc(row.dns_target || 'unknown')}</p>` : ''}
-      ${row.last_error ? `<p class="problem">Last issue reported by the host<br>${esc(row.last_error)}</p>` : ''}
+      ${checked ? `<p>Last test on ${esc(new Date(row.last_diagnostic_at).toLocaleString())} · DNS destination ${esc(row.dns_target || 'unknown')}</p>` : ''}
+      ${row.last_error ? `<p class="problem">${esc(row.last_error)}</p>` : ''}
+      ${cnameRecord(row, ready)}
+      ${ready ? `<label for="link-${esc(row.id)}">Website button link</label>
+        <div class="field-line">
+          <input id="link-${esc(row.id)}" readonly value="${link}">
+          <button class="btn primary" data-action="copy">Copy link</button>
+        </div>
+        <p id="copyLink-${esc(row.id)}" role="status"></p>` : ''}
       <div class="domain-actions">
         <button class="btn" data-action="record" aria-controls="txtResult">Show DNS record</button>
         <button class="btn ${verified ? '' : 'primary'}" data-action="verify">${verified ? 'Retry verification' : 'Verify ownership'}</button>
-        ${verified ? '<button class="btn primary" data-action="diagnose">Test connection</button>' : ''}
-        ${verified && checked && row.https_ok && validHost(row.hostname) ? `<a class="btn" href="https://${esc(row.hostname)}/client-login.html" target="_blank" rel="noopener noreferrer">Open sign-in page ↗</a>` : ''}
+        ${verified ? `<button class="btn ${ready ? '' : 'primary'}" data-action="diagnose" title="Test DNS & SSL and confirm the client sign-in page">Test connection</button>` : ''}
+        ${ready ? `<a class="btn" href="${link}" target="_blank" rel="noopener noreferrer">Open sign-in page ↗</a>` : ''}
         <button class="btn remove" data-action="remove">Remove address</button>
       </div>
     </article>`;
   }
 
-  let rows = [], loadNumber = 0;
+  let rows = [], loadNumber = 0, cnameTarget = '';
   async function load() {
     const current = ++loadNumber;
     try {
@@ -167,6 +194,7 @@
       if (current !== loadNumber) return;
       if (!Array.isArray(data.domains)) throw new Error('Refresh the page or sign in again.');
       rows = data.domains;
+      cnameTarget = data.cname_target || '';
       list.innerHTML = rows.length ? rows.map(domainRow).join('') : 'No addresses saved yet. Start with step 1.';
     } catch (error) {
       if (current === loadNumber) list.textContent = 'Couldn’t load saved addresses. ' + error.message;
@@ -212,6 +240,14 @@
     const row = rows.find(item => item.id === button.closest('article').dataset.id);
     if (!row) return;
     const action = button.dataset.action;
+    if (action === 'copyTarget') {
+      await copyField(byId('target-' + row.id), byId('copyTarget-' + row.id), 'Target copied. Paste it into the CNAME record after the Netlify alias is set up.');
+      return;
+    }
+    if (action === 'copy') {
+      await copyField(byId('link-' + row.id), byId('copyLink-' + row.id), 'Link copied. Paste it into your website’s Client login button.');
+      return;
+    }
     if (action === 'record') {
       showRecord(row.hostname, {name:'_celebration-suite.' + row.hostname, value:'cs-verification=' + row.verification_token});
       return;
@@ -220,7 +256,7 @@
     const removing = action === 'remove';
     list.querySelectorAll('button').forEach(b => b.disabled = true);
     btn.disabled = true;
-    notice.textContent = removing ? 'Removing address…' : action === 'verify' ? 'Checking ownership…' : 'Testing DNS and HTTPS…';
+    notice.textContent = removing ? 'Removing address…' : action === 'verify' ? 'Checking ownership…' : 'Testing DNS, HTTPS and the client sign-in page…';
     notice.focus();
     try {
       const response = await request('custom-domains?id=' + encodeURIComponent(row.id), {
@@ -238,14 +274,10 @@
       } else if (action === 'verify') {
         message = response.provisioned ? 'Verified and added to hosting. Confirm the DNS destination and test the connection.' :
           'Ownership verified. Ask your administrator to add the address to the portal’s Netlify site and confirm the DNS destination.';
-      } else if (!response.dns_ok) {
-        message = 'No DNS destination found. Confirm the target with your administrator, allow time for DNS to update and test again.';
-      } else if (!response.https_ok) {
-        message = 'DNS found. Ask your administrator to check the hosting alias and security certificate, then test again.';
-      } else if (response.http_status >= 400) {
-        message = 'The server responded, but the sign-in page returned HTTP ' + response.http_status + '. Ask your administrator to check the page before sharing.';
+      } else if (!response.dns_ok || !response.https_ok || response.http_status !== 200) {
+        message = response.https_error || 'Check the DNS target, Netlify alias and certificate, then test again.';
       } else {
-        message = 'A secure server responded. Open the sign-in page and confirm your branding before sharing.';
+        message = 'Test passed. Copy the link below to check your branding in a private window.';
       }
       notice.textContent = row.hostname + ' — ' + message;
     } catch (error) {

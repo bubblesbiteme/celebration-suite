@@ -104,6 +104,6 @@ window.CSInstallApp=async()=>{if(!csInstallPrompt)return false;csInstallPrompt.p
   const excluded=new Set(['/index.html','/pricing.html','/register.html','/login.html','/activate.html','/platform-admin.html','/platform-login.html','/privacy.html','/terms.html','/eula.html']);
   // Client pages use the brand from the invitation, even if the browser has a planner session.
   const publicPage=/\/(?:[^/]+-public|client-[^/]+|guest-photo-[^/]+|portal|my-events|ticket|instant-book|decor-rentals|pay-invoice|staff-invite|partner-portal|checkout-success|change-password|forgot-password|reset-password|license-expired|login|register|activate|pricing|index|platform-login|platform-admin|privacy|terms|eula)(?:\.html)?$/i.test(location.pathname);
-  const run=()=>{if(!publicPage&&!excluded.has(location.pathname)&&window.CSBrand?.loadPlanner)CSBrand.loadPlanner()};
+  const run=()=>{if(!publicPage&&!document.querySelector('meta[name="cs-page"][content="client-login"]')&&!excluded.has(location.pathname)&&window.CSBrand?.loadPlanner)CSBrand.loadPlanner()};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 })();

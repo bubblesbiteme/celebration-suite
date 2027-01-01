@@ -1,15 +1,178 @@
-<!doctype html><html lang="en"><head><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#38223f"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><title>Client Sign In</title><link rel="stylesheet" href="/assets/app.css"><script src="/assets/custom-domain-context.js"></script>
-
-
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="cs-page" content="client-login">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:,">
+  <title>Client sign in</title>
+  <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/premium-experience.css">
   <link rel="stylesheet" href="/assets/ultra-luxury.css">
-</head><body><main class="public-shell"><div class="card"><div class="brand" style="margin-bottom:18px"><div class="brand-mark"><img id="logo" alt=""><span id="fallback" class="brand-fallback">EP</span></div><div><h2 id="business" style="margin:0">Client Portal</h2><div id="eventTitle" class="muted">Loading…</div></div></div><div id="loading">Loading invitation…</div><div id="auth" hidden><a id="googleBtn" class="btn" style="width:100%;justify-content:center;margin-bottom:14px">Continue with Google</a><div style="text-align:center" class="muted">or use email and password</div><form id="loginForm" class="grid" style="margin-top:14px"><div class="field"><label>Email</label><input name="email" type="email" required></div><div class="field"><label>Password</label><input name="password" type="password" required></div><div class="field" id="otpWrap" hidden><label>Authenticator code</label><input name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div><button class="btn primary">Sign In</button><div id="loginMsg"></div><div id="forgotWrap" class="muted" style="margin-top:10px"><a id="forgotLink" href="#">Forgot password?</a></div></form><details id="firstTime" style="margin-top:20px"><summary><strong>First time here? Create your client password</strong></summary><p class="muted">Use the email address your planner invited. You can also use Google above with that same email.</p><form id="setupForm" class="grid"><div class="field"><label>Your name</label><input name="full_name"></div><div class="field"><label>Create password</label><input name="password" type="password" minlength="10" required></div><button class="btn">Create Client Login</button><div id="setupMsg"></div></form></details></div></div></main><script src="/assets/app.js"></script><script src="/assets/tenant-branding.js"></script><script src="/assets/runtime-compat.js"></script><script>const qs=new URLSearchParams(location.search),token=qs.get('token')||'';let tenantSlug=qs.get('tenant')||'';const oauthError=qs.get('error')||'';const inviteMode=!!token;const portal=()=>inviteMode?'/portal.html?token='+encodeURIComponent(token):'/my-events.html';function apply(t){const brand=CSBrand.apply(t,{replaceShell:false});business.textContent=t.business_name||'Celebration Suite Client Portal';logo.src=brand.logo_url;logo.hidden=false;fallback.hidden=true;document.documentElement.style.setProperty('--primary',brand.primary);document.documentElement.style.setProperty('--secondary',brand.secondary);document.documentElement.style.setProperty('--accent',brand.accent)}async function init(){if(!tenantSlug&&!token&&window.CSCustomDomain){const t=await CSCustomDomain.resolve();tenantSlug=t?.slug||''}if(oauthError)loading.textContent=oauthError;try{const qp=inviteMode?'token='+encodeURIComponent(token):'tenant='+encodeURIComponent(tenantSlug);const s=await WLP.api('client-auth-session?'+qp).catch(()=>null);if(s?.authenticated){location=portal();return}const d=await WLP.api('client-auth-info?'+qp);apply(d.tenant);eventTitle.textContent=inviteMode?(d.event?.title||'Your Event'):'Client Planning Portal';loading.hidden=true;auth.hidden=false;if(inviteMode){googleBtn.hidden=false;googleBtn.href='/.netlify/functions/google-auth-start?audience=client&token='+encodeURIComponent(token)+'&return='+encodeURIComponent(portal());firstTime.hidden=false;forgotLink.href='/forgot-password.html?type=client&portal='+encodeURIComponent(token);forgotLink.textContent='Forgot password?';if(d.account_exists)firstTime.open=false}else{googleBtn.hidden=true;firstTime.hidden=true;forgotLink.href='/forgot-password.html?type=client&tenant='+encodeURIComponent(tenantSlug);forgotLink.textContent='Forgot password?'}}catch(e){loading.textContent=e.message}}loginForm.onsubmit=async e=>{e.preventDefault();loginMsg.textContent='Signing in…';const d=Object.fromEntries(new FormData(loginForm));if(inviteMode)d.token=token;else d.tenant=tenantSlug;try{await WLP.api('client-auth-login',{method:'POST',body:JSON.stringify(d)});location=portal()}catch(er){loginMsg.textContent=er.message;if(/Authenticator code required/i.test(er.message)){otpWrap.hidden=false;loginForm.elements.otp.required=true;loginForm.elements.otp.focus()}}};setupForm.onsubmit=async e=>{e.preventDefault();if(!inviteMode)return;setupMsg.textContent='Creating login…';const d=Object.fromEntries(new FormData(setupForm));d.token=token;try{await WLP.api('client-auth-setup',{method:'POST',body:JSON.stringify(d)});location=portal()}catch(er){setupMsg.textContent=er.message}};init();</script>
+  <link rel="stylesheet" href="/assets/client-login.css">
+  <script src="/assets/custom-domain-context.js"></script>
+</head>
+<body id="clientEntry" data-loads-brand>
+  <main id="main-content">
+    <section class="login-sheet" aria-labelledby="loginTitle">
+      <div id="identity" hidden>
+        <img id="logo" alt="" hidden>
+        <span id="fallback" aria-hidden="true"></span>
+        <div id="business"></div>
+      </div>
+      <h1 id="loginTitle">Client sign in</h1>
+      <div id="loading" role="status">Checking your portal address…</div>
+      <button type="button" id="retry" class="btn" hidden>Try again</button>
+      <noscript>Please enable JavaScript to access your portal.</noscript>
+      <div id="auth" hidden>
+        <p id="eventTitle"></p>
+        <div id="googleAccess" hidden>
+          <a id="googleBtn" class="btn">Continue with Google</a>
+          <div class="login-divider">or use email and password</div>
+        </div>
+        <form id="loginForm">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+          <div class="password-row">
+            <label for="password">Password</label>
+            <a id="forgotLink">Forgot password?</a>
+          </div>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <div id="otpWrap" hidden>
+            <label for="otp">Authenticator code</label>
+            <input id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000">
+          </div>
+          <button type="submit" class="btn primary">Sign in</button>
+          <div id="loginMsg" role="status"></div>
+        </form>
+        <details id="firstTime" hidden>
+          <summary>First time here? Create your password</summary>
+          <p>Use the email address your planner invited. You can also sign in with Google using that address.</p>
+          <form id="setupForm">
+            <label for="fullName">Your name</label>
+            <input id="fullName" name="full_name" autocomplete="name">
+            <label for="newPassword">Create password</label>
+            <input id="newPassword" name="password" type="password" autocomplete="new-password" minlength="10" aria-describedby="minLength" required>
+            <small id="minLength">Use at least 10 characters.</small>
+            <button type="submit" class="btn primary">Create client login</button>
+            <div id="setupMsg" role="status"></div>
+          </form>
+        </details>
+        <p id="inviteHint">New here? Open the invitation from your planner to set up your account.</p>
+      </div>
+    </section>
+  </main>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/tenant-branding.js"></script>
+  <script src="/assets/runtime-compat.js"></script>
+  <script>
+  (() => {
+    const el = id => document.getElementById(id);
+    const qs = new URLSearchParams(location.search);
+    const token = qs.get('token') || '';
+    const inviteMode = Boolean(token);
+    const requested = qs.get('tenant') || '';
+    const portal = inviteMode ? '/portal.html?token=' + encodeURIComponent(token) : '/my-events.html';
+    let tenantSlug = '';
 
+    function applyBrand(tenant) {
+      const brand = CSBrand.apply(tenant, {replaceShell:false});
+      const business = tenant.business_name || 'Client portal';
+      document.title = 'Client sign in · ' + business;
+      el('business').textContent = business;
+      el('fallback').textContent = business.trim().split(/[\s&]+/).filter(Boolean).slice(0,2).map(word => Array.from(word)[0]).join('').toUpperCase();
+      document.querySelector('meta[name="theme-color"]').content = brand.primary;
+      if (brand.has_custom_logo) {
+        const logo = el('logo');
+        logo.onload = () => {
+          logo.hidden = false;
+          el('fallback').hidden = true;
+          document.querySelector('link[rel="icon"]').href = logo.src;
+        };
+        logo.src = brand.logo_url;
+      }
+      el('identity').hidden = false;
+    }
 
+    async function init() {
+      try {
+        const domain = await CSCustomDomain.resolve();
+        if (!CSCustomDomain.isPlatform && !domain) {
+          throw new Error('This portal address isn’t connected yet. Try again later or use the invitation from your planner.');
+        }
+        if (domain && requested && requested !== domain.slug) {
+          throw new Error('This link belongs to a different business. Use the address in your invitation.');
+        }
+        tenantSlug = domain?.slug || requested;
+        if (!tenantSlug && !inviteMode) {
+          throw new Error('Open the Client Login button on your planner’s website or use the link in your invitation.');
+        }
+        const query = new URLSearchParams(inviteMode ? {token} : {tenant:tenantSlug});
+        const [info, session] = await Promise.all([
+          WLP.api('client-auth-info?' + query),
+          WLP.api('client-auth-session?' + query).catch(() => null)
+        ]);
+        if (!info.tenant || (domain && (info.tenant.id !== domain.id || info.tenant.slug !== domain.slug))) {
+          throw new Error('This invitation doesn’t match the portal. Ask your planner for a new link.');
+        }
+        if (session?.authenticated) {
+          location.replace(portal);
+          return;
+        }
+        applyBrand(info.tenant);
+        el('eventTitle').textContent = inviteMode ? info.event?.title || 'Your event' : 'Access your events and planning details.';
+        el('forgotLink').href = '/forgot-password.html?type=client&' +
+          new URLSearchParams(inviteMode ? {portal:token} : {tenant:tenantSlug});
+        if (inviteMode) {
+          el('googleBtn').href = '/.netlify/functions/google-auth-start?audience=client&token=' +
+            encodeURIComponent(token) + '&return=' + encodeURIComponent(portal);
+          el('googleAccess').hidden = false;
+          el('firstTime').hidden = !(info.can_setup ?? (info.account_exists === false));
+          el('inviteHint').hidden = true;
+        }
+        if (qs.has('error')) el('loginMsg').textContent = 'Sign-in was interrupted. Please try again.';
+        el('loading').hidden = true;
+        el('auth').hidden = false;
+      } catch (err) {
+        el('loading').textContent = err.message || 'Unable to open the client portal.';
+        el('retry').hidden = false;
+      }
+    }
 
+    async function submit(event, setup) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('button[type="submit"]');
+      if (el('auth').hidden || button.disabled || (setup && el('firstTime').hidden)) return;
+      const msg = el(setup ? 'setupMsg' : 'loginMsg');
+      const body = Object.fromEntries(new FormData(form));
+      if (inviteMode) body.token = token;
+      else body.tenant = tenantSlug;
+      button.disabled = true;
+      msg.textContent = setup ? 'Creating your login…' : 'Signing in…';
+      try {
+        await WLP.api(setup ? 'client-auth-setup' : 'client-auth-login', {method:'POST', body:JSON.stringify(body)});
+        location.replace(portal);
+      } catch (error) {
+        button.disabled = false;
+        msg.textContent = error.message;
+        if (!setup && (error.payload?.requires_2fa || /Authenticator code required/i.test(error.message))) {
+          el('otpWrap').hidden = false;
+          el('otp').required = true;
+          el('otp').focus();
+        }
+      }
+    }
+    el('retry').onclick = () => location.reload();
+    el('loginForm').onsubmit = e => submit(e, false);
+    el('setupForm').onsubmit = e => submit(e, true);
+    init();
+  })();
+  </script>
   <script src="/assets/premium-experience.js" defer></script>
   <script src="/assets/ultra-luxury.js" defer></script>
-</body></html>
-
-
+</body>
+</html>

@@ -1,5 +1,33 @@
-import {json,supabase,clean} from './_shared.mjs';
-const mask=e=>{const [a,b]=String(e||'').split('@');return a&&b?`${a.slice(0,2)}${'*'.repeat(Math.max(2,a.length-2))}@${b}`:''};
-export default async request=>{try{const u=new URL(request.url),token=clean(u.searchParams.get('token'),100),tenantSlug=clean(u.searchParams.get('tenant'),120);if(token){const ev=(await supabase(`tenant_events?client_portal_token=eq.${encodeURIComponent(token)}&select=id,tenant_id,title,client_email,client_name&limit=1`))?.[0];if(!ev)throw Object.assign(new Error('Client portal invitation not found.'),{status:404});const tenant=(await supabase(`tenants?id=eq.${encodeURIComponent(ev.tenant_id)}&select=id,business_name,branding,status,slug&limit=1`))?.[0];const user=ev.client_email?(await supabase(`tenant_client_users?tenant_id=eq.${encodeURIComponent(ev.tenant_id)}&email=ilike.${encodeURIComponent(ev.client_email.toLowerCase())}&select=id&limit=1`))?.[0]:null;return json({mode:'event_invite',tenant,event:{title:ev.title,client_name:ev.client_name,email_hint:mask(ev.client_email)},account_exists:!!user})}
-if(tenantSlug){const tenant=(await supabase(`tenants?slug=eq.${encodeURIComponent(tenantSlug)}&select=id,business_name,branding,status,slug&limit=1`))?.[0];if(!tenant||tenant.status==='disabled')throw Object.assign(new Error('Client login is unavailable.'),{status:404});return json({mode:'tenant_login',tenant,event:null,account_exists:true})}
-throw Object.assign(new Error('Client login link is incomplete.'),{status:400});}catch(e){return json({error:e.message},e.status||400)}};
+import {json, supabase, clean} from './_shared.mjs';
+import {clientDomainTenant} from './_client-domain.mjs';
+import {clientInvitation, invitedClient} from './_client-access.mjs';
+
+const enc = encodeURIComponent;
+const fields = 'id,business_name,branding,status,slug';
+function mask(email) {
+  const [a,b] = String(email || '').split('@');
+  return a && b ? a.slice(0,2) + '*'.repeat(Math.max(2,a.length-2)) + '@' + b : '';
+}
+
+export default async request => {
+  try {
+    const u = new URL(request.url);
+    const token = clean(u.searchParams.get('token'), 100);
+    const tenantSlug = clean(u.searchParams.get('tenant'), 120);
+    const domain = await clientDomainTenant(request, tenantSlug, {branding:true});
+    if (token) {
+      const ev = await clientInvitation(token, domain?.id, {details:true});
+      if (!ev) return json({error:'Client portal invitation not found.'}, 404);
+      const tenant = domain || (await supabase('tenants?id=eq.' + enc(ev.tenant_id) + '&select=' + fields + '&limit=1'))[0];
+      const client = await invitedClient(ev);
+      return json({mode:'event_invite', tenant, account_exists:!!client.exists, can_setup:client.canSetup,
+        event:{title:ev.title, client_name:ev.client_name, email_hint:mask(ev.client_email)}});
+    }
+    if (!domain && !tenantSlug) return json({error:'Client login link is incomplete.'}, 400);
+    const tenant = domain || (await supabase('tenants?slug=eq.' + enc(tenantSlug) + '&select=' + fields + '&limit=1'))[0];
+    if (!tenant || tenant.status === 'disabled') return json({error:'Client login is unavailable.'}, 404);
+    return json({mode:'tenant_login', tenant, event:null, account_exists:true, can_setup:false});
+  } catch (e) {
+    return json({error:e.message}, e.status || 400);
+  }
+};

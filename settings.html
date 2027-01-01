@@ -24,7 +24,7 @@
   <h1>Branding &amp; white label</h1>
   <p class="intro">White labeling puts your business name, logo and colors on client pages and emails. Start with your name and save. You can add the rest whenever you’re ready.</p>
   <nav class="jump" aria-label="Brand settings">
-    <a href="#branding">Name &amp; logo</a><a href="#colors">Colors</a><a href="#sender">Sender &amp; replies</a><a href="#integrations">Email, texts &amp; payments</a><a href="#domain">Portal address</a>
+    <a href="#branding">Name &amp; logo</a><a href="#colors">Colors</a><a href="#sender">Sender &amp; replies</a><a href="#integrations">Email, texts &amp; payments</a><a href="#domain">Client Login &amp; portal address</a>
   </nav>
   <div id="loadStatus" role="status">Loading your saved settings…</div>
   <button id="retry" type="button" hidden>Try again</button>
@@ -149,10 +149,11 @@
       <a class="mobile-link" href="#brandingActions">Back to save branding ↑</a>
       <details class="inline" id="check">
         <summary>Check your saved brand</summary>
-        <p>First, save your branding. Open the link below in a private window and check the logo, business name and sign-in button.</p>
-        <a id="loginLink" hidden target="_blank" rel="noopener">Open saved sign-in page ↗</a>
+        <p id="loginHint">First, save your branding. Open the link below in a private window and check the logo, business name and sign-in button.</p>
+        <a id="loginLink" hidden target="_blank" rel="noopener noreferrer" title="Opens in a new tab">Open saved sign-in page</a>
         <button type="button" class="link" id="copyLogin" hidden>Copy sign-in link</button>
         <span id="copyStatus" role="status"></span>
+        <a href="#domain">Add a Client Login button to your website ↓</a>
         <p>For a full check, open an event and select <strong>Preview client portal</strong>. View only. Changes in that preview affect the real event.</p>
       </details>
     </aside>
@@ -302,10 +303,33 @@
       </details>
     </div>
     <details id="domain">
-      <summary>Custom portal address <span>Optional</span></summary>
-      <p>Want clients to sign in at an address like <strong>portal.example.com</strong>? You’ll need access to the company that manages your website’s domain. Save any edits above before opening the guide.</p>
-      <a class="action-link" href="/custom-domains.html">Set up a custom address →</a>
-      <p>You can keep your current sign-in link. A custom address won’t automatically change links you already shared.</p>
+      <summary><strong>Client Login button &amp; portal address</strong> <span>Optional</span></summary>
+      <p id="domainStatus" role="status">Checking your custom portal addresses…</p>
+      <div id="websiteLogin" hidden>
+        <div>
+          <div id="loginDomainChoice" hidden>
+            <label for="loginDomain">Choose a portal address</label>
+            <select id="loginDomain" aria-describedby="domainStatus"></select>
+          </div>
+          <label for="websiteLoginUrl">Client Login URL</label>
+          <input id="websiteLoginUrl" type="url" readonly spellcheck="false">
+          <div class="save-row">
+            <button type="button" class="save" id="copyWebsiteLogin">Copy URL</button>
+            <a id="openWebsiteLogin" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">Open sign-in page</a>
+            <span id="websiteCopyStatus" role="status"></span>
+          </div>
+        </div>
+        <div class="test">
+          <strong>Add the button to your website</strong>
+          <ol>
+            <li>In your website builder, add a button or menu item named <strong>Client Login</strong>.</li>
+            <li>Paste the copied URL into the button’s <strong>Link</strong> or <strong>URL</strong> field.</li>
+            <li>Publish your changes. Test the button in a private browser window and check your business name and logo.</li>
+          </ol>
+        </div>
+      </div>
+      <p><a href="/custom-domains.html">Set up or test a custom portal address →</a></p>
+      <p>Save any edits above before leaving. If you change your address later, update the button in your website builder.</p>
     </details>
   </div>
   <details class="sheet more">
